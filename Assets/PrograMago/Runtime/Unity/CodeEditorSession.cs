@@ -25,6 +25,8 @@ namespace PrograMago.UnityIntegration
         private void Awake()
         {
             input = GetComponent<TMP_InputField>();
+            TMP_FontAsset codeFont = Resources.Load<TMP_FontAsset>("Fonts/PixelCode SDF");
+            if (codeFont != null) input.textComponent.font = codeFont;
             input.richText = false;
             input.textComponent.richText = false;
             input.textComponent.enableAutoSizing = false;
@@ -47,6 +49,7 @@ namespace PrograMago.UnityIntegration
             input.verticalScrollbar.direction = UnityEngine.UI.Scrollbar.Direction.TopToBottom;
             if (GetComponent<CodeLineNumbers>() == null) gameObject.AddComponent<CodeLineNumbers>();
             if (GetComponent<CodeSyntaxColors>() == null) gameObject.AddComponent<CodeSyntaxColors>();
+            if (GetComponent<CodeTypingPop>() == null) gameObject.AddComponent<CodeTypingPop>();
             input.onValueChanged.AddListener(Changed);
             LoadDocument("initial", input.text);
         }
@@ -137,6 +140,7 @@ namespace PrograMago.UnityIntegration
 
         private void Restore(Snapshot snapshot, bool focus)
         {
+            GetComponent<CodeTypingPop>()?.Clear();
             restoring = true;
             if (!focus) input.DeactivateInputField();
             input.SetTextWithoutNotify(snapshot.Text);

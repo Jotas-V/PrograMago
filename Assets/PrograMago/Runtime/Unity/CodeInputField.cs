@@ -22,7 +22,11 @@ namespace PrograMago.UnityIntegration
                 var session = GetComponent<CodeEditorSession>();
                 if (session != null && session.InsertIndentedNewline()) return;
             }
+            string before = text;
+            int start = UnityEngine.Mathf.Min(selectionStringAnchorPosition, selectionStringFocusPosition);
+            int end = UnityEngine.Mathf.Max(selectionStringAnchorPosition, selectionStringFocusPosition);
             base.Append(value);
+            if (!pasting && text != before) GetComponent<CodeTypingPop>()?.Typed(before, start, end);
         }
     }
 }

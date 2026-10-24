@@ -58,6 +58,112 @@ namespace PrograMago.Tests.Integration
             GameAudioSettings.Set(GameAudioSettings.MasterKey, master);
             GameAudioSettings.Set(GameAudioSettings.EffectsKey, effects);
         }
+        private float RenderedScaleAt(int offset)
+        {
+            TMP_TextInfo info = input.textComponent.textInfo;
+            TMP_CharacterInfo glyph = info.characterInfo.Take(info.characterCount)
+                .Single(c => c.index == offset && c.isVisible);
+            Vector3[] vertices = info.meshInfo[glyph.materialReferenceIndex].vertices;
+            return (vertices[glyph.vertexIndex + 2].x - vertices[glyph.vertexIndex + 1].x) /
+                (glyph.vertex_TR.position.x - glyph.vertex_TL.position.x);
+        }
+
+        private void TypeCharacter(char character, KeyCode key)
+        {
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = key, character = character });
+            input.ForceLabelUpdate(); input.textComponent.ForceMeshUpdate();
+        }
+
+        [UnityTest] public IEnumerator TypingPop_PixelCodeIsMonospacedAndIncludesPortugueseAndCodeSymbols()
+        {
+            Load("font", "public class Mago {}\náéíóúãõâêôç ÁÉÍÓÚÃÕÂÊÔÇ 0O1lI []();!=\"");
+            yield return null; yield return null;
+            TMP_FontAsset font = input.textComponent.font;
+            Assert.That(font.faceInfo.familyName, Does.Contain("Pixel Code"));
+            Assert.That(font.HasCharacters("áéíóúãõâêôç ÁÉÍÓÚÃÕÂÊÔÇ {}[]();!=\"0O1lI", out var missing),
+                Is.True, "Caracteres ausentes: " + new string(missing.ToArray()));
+            Assert.That(input.textComponent.GetPreferredValues("mmmm").x,
+                Is.EqualTo(input.textComponent.GetPreferredValues("iiii").x).Within(.01f));
+            Assert.That(LineNumbers().All(t => t.font == font), Is.True);
+        }
+
+        [UnityTest] public IEnumerator TypingPop_NativeLetterPopsThenSettlesWithoutMovingCaretOrOldLetters()
+        {
+            yield return FocusCode("publ¦");
+            float oldX = input.textComponent.textInfo.characterInfo[0].origin;
+            TypeCharacter('i', KeyCode.I);
+            Assert.That(RenderedScaleAt(4), Is.InRange(.7f, .95f));
+            Assert.That(RenderedScaleAt(0), Is.EqualTo(1).Within(.001f));
+            Assert.That(input.stringPosition, Is.EqualTo(5));
+            TypeCharacter('c', KeyCode.C);
+            Assert.That(input.text, Is.EqualTo("public"));
+            Assert.That(RenderedScaleAt(5), Is.InRange(.7f, .95f));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
+            Assert.That(input.textComponent.textInfo.characterInfo[0].origin, Is.EqualTo(oldX));
+            input.textComponent.ForceMeshUpdate(); input.textComponent.ForceMeshUpdate();
+            Assert.That(RenderedScaleAt(5), Is.InRange(.7f, 1.07f), "Rebuild não deve acumular escala.");
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(RenderedScaleAt(4), Is.EqualTo(1).Within(.001f));
+            Assert.That(RenderedScaleAt(5), Is.EqualTo(1).Within(.001f));
+            Assert.That(input.stringPosition, Is.EqualTo(6));
+        }
+
+        [UnityTest] public IEnumerator TypingPop_InsertionAndSelectionAnimateOnlyInsertedCharacter()
+        {
+            yield return FocusCode("ab¦cd"); TypeCharacter('x', KeyCode.X);
+            Assert.That(input.text, Is.EqualTo("abxcd"));
+            Assert.That(RenderedScaleAt(2), Is.InRange(.7f, .95f));
+            Assert.That(RenderedScaleAt(3), Is.EqualTo(1).Within(.001f));
+            yield return FocusCode("abZZ¦cd");
+            input.selectionStringAnchorPosition = 2;
+            input.selectionStringFocusPosition = 4;
+            input.ForceLabelUpdate(); yield return null;
+            TypeCharacter('x', KeyCode.X);
+            Assert.That(input.text, Is.EqualTo("abxcd"));
+            Assert.That(RenderedScaleAt(2), Is.InRange(.7f, .95f));
+            Assert.That(RenderedScaleAt(3), Is.EqualTo(1).Within(.001f));
+        }
+
+        [UnityTest] public IEnumerator TypingPop_PasteUndoLoadAndSilentReplacementNeverAnimateOldText()
+        {
+            yield return FocusCode("ab¦"); TypeCharacter('x', KeyCode.X);
+            Assert.That(RenderedScaleAt(2), Is.LessThan(1));
+            Assert.That(Undo(), Is.True); input.textComponent.ForceMeshUpdate();
+            Assert.That(input.text, Is.EqualTo("ab"));
+            Assert.That(RenderedScaleAt(0), Is.EqualTo(1).Within(.001f));
+            string previousClipboard = GUIUtility.systemCopyBuffer;
+            try
+            {
+                GUIUtility.systemCopyBuffer = "public class Mago {}";
+                input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control });
+                input.ForceLabelUpdate(); input.textComponent.ForceMeshUpdate();
+                Assert.That(input.text, Does.Contain("public class Mago {}"));
+                for (int i = 0; i < input.text.Length; i++)
+                    if (!char.IsWhiteSpace(input.text[i])) Assert.That(RenderedScaleAt(i), Is.EqualTo(1).Within(.001f));
+            }
+            finally { GUIUtility.systemCopyBuffer = previousClipboard; }
+            Load("other-pop", "public class Mago {}"); input.textComponent.ForceMeshUpdate();
+            Assert.That(RenderedScaleAt(0), Is.EqualTo(1).Within(.001f));
+            input.SetTextWithoutNotify("private int vida;"); yield return null; yield return null;
+            Assert.That(RenderedScaleAt(0), Is.EqualTo(1).Within(.001f));
+            yield return FocusCode("ab¦"); TypeCharacter('x', KeyCode.X);
+            input.SetTextWithoutNotify("mmmmmmmm");
+            input.ForceLabelUpdate(); input.textComponent.ForceMeshUpdate();
+            for (int i = 0; i < input.text.Length; i++)
+                Assert.That(RenderedScaleAt(i), Is.EqualTo(1).Within(.001f), "Texto substituído não deve reutilizar a geometria antiga.");
+        }
+
+        [UnityTest] public IEnumerator TypingPop_SilentReplacementDuringAnimationUsesNewLayoutImmediately()
+        {
+            yield return FocusCode("ab\n¦"); TypeCharacter('x', KeyCode.X);
+            input.SetTextWithoutNotify("mmmmmmmm");
+            input.ForceLabelUpdate(); input.textComponent.ForceMeshUpdate();
+            TMP_TextInfo info = input.textComponent.textInfo;
+            foreach (TMP_CharacterInfo glyph in info.characterInfo.Take(info.characterCount).Where(c => c.isVisible))
+                Assert.That(info.meshInfo[glyph.materialReferenceIndex].vertices[glyph.vertexIndex],
+                    Is.EqualTo(glyph.vertex_BL.position), "A geometria antiga não pode reaparecer no novo documento.");
+        }
+
         private UnityEngine.UI.Image ErrorBand()
         {
             Transform band = input.textViewport.Find("CodeErrorLine");
