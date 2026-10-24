@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using PrograMago.Application;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -86,6 +87,25 @@ namespace PrograMago.UnityIntegration
             }
             document.Current = Capture();
             lastEdit = Time.unscaledTime; lastSimpleEdit = simple; lastEditEnd = prefix + added;
+        }
+
+        internal bool InsertIndentedNewline()
+        {
+            if (document == null || !input.interactable || input.readOnly) return false;
+            Snapshot before = Capture();
+            CodeIndentation.Edit edit = CodeIndentation.InsertNewline(before.Text, before.Anchor, before.Focus);
+            if (input.characterLimit > 0 && edit.Text.Length > input.characterLimit) return false;
+            document.Current = before;
+            lastSimpleEdit = 0;
+            lastEdit = float.NegativeInfinity;
+            input.text = edit.Text;
+            input.stringPosition = edit.CaretPosition;
+            input.selectionStringAnchorPosition = edit.CaretPosition;
+            input.ForceLabelUpdate();
+            document.Current = Capture();
+            lastSimpleEdit = 0;
+            lastEdit = float.NegativeInfinity;
+            return true;
         }
 
         public bool Undo()

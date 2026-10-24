@@ -57,6 +57,91 @@ namespace PrograMago.Tests.Integration
             GameAudioSettings.Set(GameAudioSettings.MasterKey, master);
             GameAudioSettings.Set(GameAudioSettings.EffectsKey, effects);
         }
+        private IEnumerator FocusCode(string markedSource)
+        {
+            int caret = markedSource.IndexOf('¦');
+            Load("indent", markedSource.Remove(caret, 1));
+            input.ActivateInputField();
+            yield return null; yield return null;
+            input.stringPosition = caret;
+            input.selectionStringAnchorPosition = caret;
+            input.ForceLabelUpdate();
+            yield return null;
+        }
+
+        [UnityTest] public IEnumerator AutoIndent_EnterInsideBracesPositionsCaretAndUndoesInOneStep()
+        {
+            yield return FocusCode("public class Mago {¦}");
+            int before = input.stringPosition;
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.Return, character = '\n' });
+            yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo("public class Mago {\n    \n}"));
+            Assert.That(input.stringPosition, Is.EqualTo(before + 5));
+            Assert.That(input.isFocused, Is.True);
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1", "2", "3" }));
+            Assert.That(Undo(), Is.True);
+            Assert.That(input.text, Is.EqualTo("public class Mago {}"));
+            Assert.That(input.stringPosition, Is.EqualTo(before));
+            Assert.That(Undo(), Is.False);
+        }
+
+        [UnityTest] public IEnumerator AutoIndent_KeypadEnterRespectsNestedBlocksAndImmediateTyping()
+        {
+            yield return FocusCode("class Mago {\n    void atacar() {\n        if (ativo) {¦");
+            string before = input.text;
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.KeypadEnter, character = '\n' });
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.X, character = 'x' });
+            yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo(before + "\n            x"));
+            Assert.That(input.stringPosition, Is.EqualTo(input.text.Length));
+            Assert.That(Undo(), Is.True);
+            Assert.That(input.text, Is.EqualTo(before + "\n            "));
+            Assert.That(Undo(), Is.True);
+            Assert.That(input.text, Is.EqualTo(before));
+        }
+
+        [UnityTest] public IEnumerator AutoIndent_EnterReplacesSelectionAndUndoRestoresItsRange()
+        {
+            yield return FocusCode("public class Mago {¦remover}");
+            int start = input.stringPosition;
+            input.selectionStringFocusPosition = start + "remover".Length;
+            yield return null;
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.Return, character = '\n' });
+            yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo("public class Mago {\n    \n}"));
+            Assert.That(Undo(), Is.True);
+            Assert.That(input.text, Is.EqualTo("public class Mago {remover}"));
+            Assert.That(input.selectionStringAnchorPosition, Is.EqualTo(start));
+            Assert.That(input.selectionStringFocusPosition, Is.EqualTo(start + "remover".Length));
+        }
+
+        [UnityTest] public IEnumerator AutoIndent_ElseOpensANewBodyAtTheSameHierarchy()
+        {
+            yield return FocusCode("class Mago {\n    void atacar() {\n        if (ativo) {\n        } else {¦}");
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.Return, character = '\n' });
+            yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo("class Mago {\n    void atacar() {\n        if (ativo) {\n        } else {\n            \n        }"));
+        }
+
+        [UnityTest] public IEnumerator AutoIndent_PastingAndReadOnlyPreserveNativeBehavior()
+        {
+            yield return FocusCode("¦");
+            string previousClipboard = GUIUtility.systemCopyBuffer;
+            const string pasted = "class Mago {\n  // preservar dois espaços\n}";
+            try
+            {
+                GUIUtility.systemCopyBuffer = pasted;
+                input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.V, modifiers = EventModifiers.Control });
+                yield return null; yield return null;
+                Assert.That(input.text, Is.EqualTo(pasted));
+                input.readOnly = true;
+                input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.Return, character = '\n' });
+                yield return null;
+                Assert.That(input.text, Is.EqualTo(pasted));
+            }
+            finally { GUIUtility.systemCopyBuffer = previousClipboard; input.readOnly = false; }
+        }
+
         private TMP_Text[] LineNumbers()
         {
             Transform gutter = input.transform.Find("CodeLineNumbers");
