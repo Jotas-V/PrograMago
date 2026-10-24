@@ -57,6 +57,189 @@ namespace PrograMago.Tests.Integration
             GameAudioSettings.Set(GameAudioSettings.MasterKey, master);
             GameAudioSettings.Set(GameAudioSettings.EffectsKey, effects);
         }
+        private TMP_Text[] LineNumbers()
+        {
+            Transform gutter = input.transform.Find("CodeLineNumbers");
+            Assert.That(gutter, Is.Not.Null, "O editor precisa de uma coluna independente de numeração.");
+            Assert.That(gutter.GetComponent<RectMask2D>(), Is.Not.Null);
+            return gutter.GetComponentsInChildren<TMP_Text>();
+        }
+
+        private void AssertNumberBaseline(TMP_Text number, int visualLine)
+        {
+            input.textComponent.ForceMeshUpdate();
+            number.ForceMeshUpdate();
+            float expected = input.textComponent.transform.TransformPoint(
+                new Vector3(0, input.textComponent.textInfo.lineInfo[visualLine].baseline, 0)).y;
+            float actual = number.transform.TransformPoint(
+                new Vector3(0, number.textInfo.lineInfo[0].baseline, 0)).y;
+            Assert.That(actual, Is.EqualTo(expected).Within(.5f), "Número " + number.text);
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_CountEmptyLinesAndTrailingNewlineWithoutChangingCode()
+        {
+            Load("empty", ""); yield return null; yield return null;
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1" }));
+            const string source = "public class Mago {\n\n}\n";
+            Load("mago", source); yield return null; yield return null;
+            TMP_Text[] numbers = LineNumbers();
+            Assert.That(numbers.Select(t => t.text), Is.EqualTo(new[] { "1", "2", "3", "4" }));
+            Assert.That(input.text, Is.EqualTo(source));
+            Assert.That(numbers.All(t => !t.raycastTarget), Is.True);
+            for (int i = 0; i < numbers.Length; i++) AssertNumberBaseline(numbers[i], i);
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_WrappedCodeKeepsOneNumberPerLogicalLine()
+        {
+            string source = "// " + string.Join(" ", Enumerable.Repeat("palavra", 30)) + "\nfim";
+            Load("wrapped", source); yield return null; yield return null;
+            TMP_Text[] numbers = LineNumbers();
+            Assert.That(input.textComponent.textInfo.lineCount, Is.GreaterThan(2));
+            Assert.That(numbers.Select(t => t.text), Is.EqualTo(new[] { "1", "2" }));
+            AssertNumberBaseline(numbers[0], 0);
+            AssertNumberBaseline(numbers[1], input.textComponent.textInfo.lineCount - 1);
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_FollowScrollAndOnlyCreateVisibleLabels()
+        {
+            Load("long", string.Join("\n", Enumerable.Repeat("// linha", 1000)));
+            yield return null; yield return null;
+            input.verticalScrollbar.value = 1;
+            yield return null; yield return null;
+            TMP_Text[] numbers = LineNumbers();
+            Assert.That(numbers.Select(t => t.text), Does.Contain("1000"));
+            Assert.That(int.Parse(numbers[0].text), Is.GreaterThan(1));
+            Assert.That(input.transform.Find("CodeLineNumbers").GetComponentsInChildren<TMP_Text>(true).Length,
+                Is.LessThan(40), "Documentos grandes devem reutilizar apenas os rótulos visíveis.");
+            foreach (TMP_Text number in numbers)
+            {
+                AssertNumberBaseline(number, int.Parse(number.text) - 1);
+                Assert.That(number.preferredWidth, Is.LessThanOrEqualTo(number.rectTransform.rect.width + .5f));
+            }
+            var codeCorners = new Vector3[4]; var gutterCorners = new Vector3[4];
+            input.textViewport.GetWorldCorners(codeCorners);
+            input.transform.Find("CodeLineNumbers").GetComponent<RectTransform>().GetWorldCorners(gutterCorners);
+            Assert.That(gutterCorners[2].x, Is.LessThanOrEqualTo(codeCorners[0].x));
+            Assert.That(gutterCorners[0].y, Is.EqualTo(codeCorners[0].y).Within(.5f));
+            Assert.That(gutterCorners[1].y, Is.EqualTo(codeCorners[1].y).Within(.5f));
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_RefreshAfterSwitchUndoAndSilentTextReplacement()
+        {
+            Load("mago", "a\nb\nc"); yield return null; yield return null;
+            Load("ajustes", "mago.setVida(5);"); yield return null; yield return null;
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1" }));
+            input.text += "\n"; yield return null; yield return null;
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1", "2" }));
+            Assert.That(Undo(), Is.True); yield return null; yield return null;
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1" }));
+            Load("mago", "a\nb\nc"); yield return null; yield return null;
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1", "2", "3" }));
+            input.SetTextWithoutNotify("água\r\n\r\nfim\r\n");
+            yield return null; yield return null;
+            Assert.That(LineNumbers().Select(t => t.text), Is.EqualTo(new[] { "1", "2", "3", "4" }));
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_GrowingDocumentDuringRenderKeepsNumberMaterials()
+        {
+            Load("small", "a"); yield return null; yield return null;
+            bool loaded = false;
+            Action<TMP_TextInfo> grow = null;
+            grow = info =>
+            {
+                input.textComponent.OnPreRenderText -= grow;
+                loaded = true;
+                game.SourceCode = string.Join("\n", Enumerable.Repeat("// nova linha", 40));
+            };
+            input.textComponent.OnPreRenderText += grow;
+            input.textComponent.SetVerticesDirty();
+            yield return null; yield return null; yield return null;
+            Assert.That(loaded, Is.True);
+            foreach (TMP_Text label in LineNumbers())
+                Assert.That(label.canvasRenderer.materialCount, Is.GreaterThan(0),
+                    "O número " + label.text + " deve manter seu material após criar rótulos durante a renderização.");
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_VisibleGlyphsSurviveViewportResize()
+        {
+#if UNITY_EDITOR
+            var editorAssembly = typeof(UnityEditor.Editor).Assembly;
+            var flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            var sizesType = editorAssembly.GetType("UnityEditor.GameViewSizes");
+            var sizes = sizesType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
+            var group = sizesType.GetProperty("currentGroup", flags).GetValue(sizes);
+            var viewType = editorAssembly.GetType("UnityEditor.GameView");
+            var view = UnityEditor.EditorWindow.GetWindow(viewType);
+            var selectedSize = viewType.GetProperty("selectedSizeIndex", flags);
+            int previous = (int)selectedSize.GetValue(view);
+            int first = (int)group.GetType().GetMethod("GetTotalCount").Invoke(group, null);
+            foreach (int width in new[] { 1920, 1280 })
+            {
+                var size = Activator.CreateInstance(editorAssembly.GetType("UnityEditor.GameViewSize"), new object[] {
+                    Enum.Parse(editorAssembly.GetType("UnityEditor.GameViewSizeType"), "FixedResolution"),
+                    width, width == 1920 ? 1080 : 720, "TCC50 LineNumber Test" });
+                group.GetType().GetMethod("AddCustomSize").Invoke(group, new[] { size });
+            }
+            try
+            {
+                selectedSize.SetValue(view, first);
+                yield return null; yield return null;
+#endif
+            Load("resize", string.Join("\n", Enumerable.Repeat("// linha", 40)));
+            yield return null; yield return null;
+#if UNITY_EDITOR
+            selectedSize.SetValue(view, first + 1);
+            yield return null; yield return null;
+#endif
+            Vector2 original = input.textViewport.offsetMin;
+            input.textViewport.offsetMin = original + new Vector2(0, 200);
+            yield return null; yield return null;
+            input.textViewport.offsetMin = original;
+            yield return null; yield return null;
+            input.verticalScrollbar.value = 1;
+            yield return null; yield return null;
+            yield return new WaitForEndOfFrame();
+            Texture2D screen = ScreenCapture.CaptureScreenshotAsTexture();
+            try
+            {
+                Canvas canvas = input.GetComponentInParent<Canvas>();
+                Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                var corners = new Vector3[4];
+                input.transform.Find("CodeLineNumbers").GetComponent<RectTransform>().GetWorldCorners(corners);
+                float bottom = RectTransformUtility.WorldToScreenPoint(camera, corners[0]).y;
+                float top = RectTransformUtility.WorldToScreenPoint(camera, corners[1]).y;
+                int checkedNumbers = 0;
+                foreach (TMP_Text label in LineNumbers())
+                {
+                    TMP_CharacterInfo glyph = label.textInfo.characterInfo[0];
+                    Vector2 min = RectTransformUtility.WorldToScreenPoint(camera, label.transform.TransformPoint(glyph.bottomLeft));
+                    Vector2 max = RectTransformUtility.WorldToScreenPoint(camera, label.transform.TransformPoint(glyph.topRight));
+                    if (min.y < bottom + 2 || max.y > top - 2) continue;
+                    int x = Mathf.Clamp(Mathf.FloorToInt(min.x), 0, screen.width - 1);
+                    int y = Mathf.Clamp(Mathf.FloorToInt(min.y), 0, screen.height - 1);
+                    int width = Mathf.Clamp(Mathf.CeilToInt(max.x) - x, 1, screen.width - x);
+                    int height = Mathf.Clamp(Mathf.CeilToInt(max.y) - y, 1, screen.height - y);
+                    Color background = screen.GetPixel(Mathf.Clamp(x - 3, 0, screen.width - 1), y + height / 2);
+                    Assert.That(screen.GetPixels(x, y, width, height).Any(c =>
+                        c.r < background.r - .15f && c.g < background.g - .15f), Is.True,
+                        "O número " + label.text + " precisa aparecer na imagem, não apenas na geometria.");
+                    checkedNumbers++;
+                }
+                Assert.That(checkedNumbers, Is.GreaterThan(3));
+            }
+            finally { Object.Destroy(screen); }
+#if UNITY_EDITOR
+            }
+            finally
+            {
+                selectedSize.SetValue(view, previous);
+                group.GetType().GetMethod("RemoveCustomSize").Invoke(group, new object[] { first + 1 });
+                group.GetType().GetMethod("RemoveCustomSize").Invoke(group, new object[] { first });
+                view.Repaint();
+            }
+#endif
+        }
+
         [UnityTest] public IEnumerator UndoRestoresPasteAndKeepsDocumentHistoriesIndependent()
         {
             Load("mago", "class Mago {}"); input.stringPosition = 6; input.selectionStringFocusPosition = 10;

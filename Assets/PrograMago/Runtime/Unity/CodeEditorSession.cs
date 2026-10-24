@@ -44,6 +44,7 @@ namespace PrograMago.UnityIntegration
             input.verticalScrollbar = ThinScrollbar.Create(transform, "CodeScrollbar");
             // TMP's normalized input scroll runs top-to-bottom.
             input.verticalScrollbar.direction = UnityEngine.UI.Scrollbar.Direction.TopToBottom;
+            if (GetComponent<CodeLineNumbers>() == null) gameObject.AddComponent<CodeLineNumbers>();
             input.onValueChanged.AddListener(Changed);
             LoadDocument("initial", input.text);
         }
