@@ -955,8 +955,12 @@ namespace PrograMago.Tests.Integration
 
             Assert.That(feedbackText.text, Does.Contain("LEX001"));
             Assert.That(feedbackText.text, Does.Contain("bloco 2, linha 2, coluna 1"));
-            Assert.That(codeInput.text, Is.EqualTo("public class Mago {}"));
+            Assert.That(codeInput.text, Is.EqualTo("\n#"));
             Assert.That(victoryOverlay.activeSelf, Is.False);
+            FindSceneComponent<Button>("CodeBlockButton1").onClick.Invoke();
+            Assert.That(codeInput.text, Is.EqualTo("public class Mago {}"));
+            FindSceneComponent<Button>("CodeBlockButton2").onClick.Invoke();
+            Assert.That(codeInput.text, Is.EqualTo("\n#"));
         }
 
         [UnityTest]

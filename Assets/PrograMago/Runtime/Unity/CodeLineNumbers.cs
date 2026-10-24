@@ -13,6 +13,13 @@ namespace PrograMago.UnityIntegration
         private TMP_InputField input;
         private TMP_Text source;
         private RectTransform gutter;
+        private UnityEngine.UI.Image errorBand;
+        private int errorOffset = -1;
+        private int errorRow = -1;
+        private string errorSource;
+        private bool revealError;
+        private static readonly Color32 NumberColor = new Color32(105, 87, 58, 255);
+        private static readonly Color32 ErrorColor = new Color32(156, 39, 49, 255);
         private string lastText;
         private float originalLeft;
         private float gutterWidth;
@@ -34,7 +41,47 @@ namespace PrograMago.UnityIntegration
             var background = item.GetComponent<UnityEngine.UI.Image>();
             background.color = new Color32(105, 87, 58, 16);
             background.raycastTarget = false;
+            var band = new GameObject("CodeErrorLine", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+            errorBand = band.GetComponent<UnityEngine.UI.Image>();
+            errorBand.rectTransform.SetParent(input.textViewport, false);
+            errorBand.rectTransform.SetAsFirstSibling();
+            errorBand.rectTransform.anchorMin = new Vector2(0, 1);
+            errorBand.rectTransform.anchorMax = Vector2.one;
+            errorBand.rectTransform.pivot = new Vector2(0, 1);
+            errorBand.color = new Color32(196, 39, 49, 44);
+            errorBand.raycastTarget = false;
+            band.SetActive(false);
             UpdateLayout(1);
+        }
+
+        public void ShowError(int line, int column)
+        {
+            string text = input.text;
+            int offset = 0;
+            for (int current = 1; current < line && offset < text.Length;)
+            {
+                char character = text[offset++];
+                if (character == '\r')
+                {
+                    if (offset < text.Length && text[offset] == '\n') offset++;
+                    current++;
+                }
+                else if (character == '\n') current++;
+            }
+            for (int current = 1; current < column && offset < text.Length &&
+                text[offset] != '\r' && text[offset] != '\n'; current++) offset++;
+            errorOffset = offset;
+            errorSource = text;
+            revealError = true;
+        }
+
+        public void ClearError()
+        {
+            errorOffset = errorRow = -1;
+            errorSource = null;
+            revealError = false;
+            if (errorBand != null) errorBand.gameObject.SetActive(false);
+            foreach (TMP_Text label in labels) label.color = NumberColor;
         }
 
         private void OnEnable()
@@ -76,6 +123,7 @@ namespace PrograMago.UnityIntegration
 
         private void LateUpdate()
         {
+            if (errorOffset >= 0 && errorSource != input.text) ClearError();
             // Create and activate labels before Canvas rebuilds its graphic/material lists.
             if (UpdateLayout(source.textInfo.lineCount) || source.havePropertiesChanged) source.ForceMeshUpdate();
             // A wider number column can wrap the code again at a digit boundary.
@@ -85,7 +133,39 @@ namespace PrograMago.UnityIntegration
                 UpdateLayout(source.textInfo.lineCount);
                 source.ForceMeshUpdate();
             }
+            RenderError(source.textInfo);
             RenderNumbers(source.textInfo);
+        }
+
+        private void RenderError(TMP_TextInfo info)
+        {
+            if (errorOffset < 0) return;
+            errorRow = 0;
+            for (int i = 0; i < info.characterCount && info.characterInfo[i].index <= errorOffset; i++)
+                errorRow = info.characterInfo[i].lineNumber;
+            TMP_LineInfo line = info.lineInfo[errorRow];
+            float scale = source.fontSize / source.font.faceInfo.pointSize * source.font.faceInfo.scale;
+            float top = info.characterCount > 0 ? line.ascender : source.rectTransform.rect.yMax;
+            float height = info.characterCount > 0 ? Mathf.Max(line.lineHeight, line.ascender - line.descender)
+                : source.font.faceInfo.lineHeight * scale;
+            var viewport = input.textViewport;
+            float viewportTop = viewport.InverseTransformPoint(source.transform.TransformPoint(new Vector3(0, top, 0))).y;
+            if (revealError)
+            {
+                revealError = false;
+                float delta = viewportTop > viewport.rect.yMax ? viewport.rect.yMax - viewportTop
+                    : viewportTop - height < viewport.rect.yMin ? viewport.rect.yMin - (viewportTop - height) : 0;
+                float overflow = source.preferredHeight - viewport.rect.height;
+                if (delta != 0 && overflow > 0 && input.verticalScrollbar != null)
+                {
+                    input.verticalScrollbar.value = Mathf.Clamp01(
+                        (source.rectTransform.anchoredPosition.y + delta) / overflow);
+                    viewportTop = viewport.InverseTransformPoint(source.transform.TransformPoint(new Vector3(0, top, 0))).y;
+                }
+            }
+            errorBand.rectTransform.anchoredPosition = new Vector2(0, viewportTop - viewport.rect.yMax);
+            errorBand.rectTransform.sizeDelta = new Vector2(0, height);
+            errorBand.gameObject.SetActive(true);
         }
 
         private void RenderNumbers(TMP_TextInfo info)
@@ -130,12 +210,12 @@ namespace PrograMago.UnityIntegration
                 text.overflowMode = TextOverflowModes.Overflow;
                 text.richText = false;
                 text.raycastTarget = false;
-                text.color = new Color32(105, 87, 58, 255);
                 labels.Add(text);
                 labelNumbers.Add(0);
             }
             TMP_Text label = labels[index];
             label.gameObject.SetActive(true);
+            label.color = number == errorRow + 1 ? ErrorColor : NumberColor;
             label.font = source.font;
             label.fontSize = source.fontSize;
             label.rectTransform.sizeDelta = new Vector2(gutterWidth - 16, source.fontSize * 1.5f);
@@ -149,6 +229,7 @@ namespace PrograMago.UnityIntegration
 
         private void OnDisable()
         {
+            ClearError();
             if (gutter != null) gutter.gameObject.SetActive(false);
         }
 
@@ -161,6 +242,7 @@ namespace PrograMago.UnityIntegration
                 input.textViewport.offsetMin = min;
             }
             if (gutter != null) Destroy(gutter.gameObject);
+            if (errorBand != null) Destroy(errorBand.gameObject);
         }
     }
 }

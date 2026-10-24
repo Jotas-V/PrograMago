@@ -59,6 +59,7 @@ namespace PrograMago.UnityIntegration
 
         public void LoadDocument(string key, string source)
         {
+            GetComponent<CodeLineNumbers>()?.ClearError();
             if (document != null && input.text == document.Current.Text) document.Current = Capture();
             source ??= string.Empty;
             if (!documents.TryGetValue(key, out document) || document.Current.Text != source) {
@@ -71,6 +72,7 @@ namespace PrograMago.UnityIntegration
 
         private void Changed(string text)
         {
+            GetComponent<CodeLineNumbers>()?.ClearError();
             if (restoring || document == null || text == document.Current.Text) return;
             string before = document.Current.Text;
             int prefix = 0, suffix = 0;

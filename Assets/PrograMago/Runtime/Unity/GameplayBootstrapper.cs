@@ -328,6 +328,7 @@ namespace PrograMago.UnityIntegration
 
         public void ShowError(Diagnostic diagnostic)
         {
+            codeInput.GetComponent<CodeLineNumbers>()?.ClearError();
             feedbackText.color = new Color32(156, 39, 49, 255);
             if (diagnostic == null)
             {
@@ -336,6 +337,9 @@ namespace PrograMago.UnityIntegration
             }
 
             CodeBlockLocation location = LocateOrderedSource(diagnostic.Position.Offset);
+            FocusEditableDefinitionBlock(location.BlockNumber - 1);
+            UpdateWorkspaceUi();
+            codeInput.GetComponent<CodeLineNumbers>()?.ShowError(location.Line, location.Column);
             FocusTutorialError(diagnostic.Code);
             feedbackText.text = $"{diagnostic.Code} — bloco {location.BlockNumber}, " +
                 $"linha {location.Line}, coluna {location.Column}: {diagnostic.Detail}";
@@ -343,6 +347,7 @@ namespace PrograMago.UnityIntegration
 
         public void Clear()
         {
+            codeInput.GetComponent<CodeLineNumbers>()?.ClearError();
             feedbackText.text = string.Empty;
         }
 

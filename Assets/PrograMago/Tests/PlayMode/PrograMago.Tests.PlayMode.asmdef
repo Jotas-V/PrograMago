@@ -4,6 +4,7 @@
   "references": [
     "PrograMago.Unity",
     "PrograMago.Domain",
+    "PrograMago.Language",
     "UnityEngine.UI",
     "Unity.TextMeshPro"
   ],

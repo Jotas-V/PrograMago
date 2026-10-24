@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using PrograMago.Domain;
+using PrograMago.Language;
 using PrograMago.UnityIntegration;
 using TMPro;
 using UnityEngine;
@@ -57,6 +58,126 @@ namespace PrograMago.Tests.Integration
             GameAudioSettings.Set(GameAudioSettings.MasterKey, master);
             GameAudioSettings.Set(GameAudioSettings.EffectsKey, effects);
         }
+        private UnityEngine.UI.Image ErrorBand()
+        {
+            Transform band = input.textViewport.Find("CodeErrorLine");
+            Assert.That(band, Is.Not.Null, "O editor deve criar a faixa da linha com erro.");
+            return band.GetComponent<UnityEngine.UI.Image>();
+        }
+
+        private void ReportError(int offset)
+        {
+            game.ShowError(new Diagnostic("TEST001", new SourcePosition(offset, 1, 1), "Erro de teste."));
+        }
+
+        private void AssertErrorRow(int visualRow)
+        {
+            var band = ErrorBand();
+            Assert.That(band.gameObject.activeSelf, Is.True);
+            Assert.That(band.raycastTarget, Is.False);
+            Assert.That(band.color.r, Is.GreaterThan(band.color.g * 2));
+            Assert.That(band.color.a, Is.InRange(.1f, .3f));
+            TMP_LineInfo line = input.textComponent.textInfo.lineInfo[visualRow];
+            var corners = new Vector3[4]; band.rectTransform.GetWorldCorners(corners);
+            float baseline = input.textComponent.transform.TransformPoint(new Vector3(0, line.baseline, 0)).y;
+            Assert.That(baseline, Is.InRange(corners[0].y, corners[1].y));
+            TMP_Text number = LineNumbers().Single(t => t.text == (visualRow + 1).ToString());
+            Assert.That(number.color.r, Is.GreaterThan(number.color.g * 2));
+            AssertNumberBaseline(number, visualRow);
+        }
+
+        [UnityTest] public IEnumerator ErrorLine_InvalidSubmissionHighlightsReportedRowAndSuccessClears()
+        {
+            game.SourceCode = "public class Mago {\n    §\n}";
+            GameObject.Find("BattleButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null; yield return null;
+            AssertErrorRow(1);
+            Assert.That(input.text, Is.EqualTo("public class Mago {\n    §\n}"));
+            game.SourceCode = "public class Mago {}";
+            GameObject.Find("BattleButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return null; yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest] public IEnumerator ErrorLine_WrappedPositionTracksResizeAndPreservesSyntax()
+        {
+            string source = "public " + string.Join(" ", Enumerable.Repeat("palavra", 90));
+            game.SourceCode = source;
+            int offset = source.Length - 10;
+            ReportError(offset); yield return null; yield return null;
+            int row = input.textComponent.textInfo.characterInfo.Take(input.textComponent.textInfo.characterCount)
+                .Last(c => c.index <= offset).lineNumber;
+            Assert.That(row, Is.GreaterThan(0));
+            AssertErrorRow(row);
+            input.textViewport.offsetMax -= new Vector2(240, 0);
+            yield return null; yield return null;
+            int resized = input.textComponent.textInfo.characterInfo.Take(input.textComponent.textInfo.characterCount)
+                .Last(c => c.index <= offset).lineNumber;
+            Assert.That(resized, Is.GreaterThan(row));
+            AssertErrorRow(resized);
+            Assert.That(input.text, Is.EqualTo(source));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
+        }
+
+        [UnityTest] public IEnumerator ErrorLine_DiagnosticInAnotherBlockOpensCorrectDocument()
+        {
+            game.SourceCode = "public class Mago {}";
+            typeof(GameplayBootstrapper).GetMethod("SelectCodeBlock", Private).Invoke(game, new object[] { 1 });
+            game.SourceCode = "public class Inimigo {\n    @\n}";
+            typeof(GameplayBootstrapper).GetMethod("SelectCodeBlock", Private).Invoke(game, new object[] { 0 });
+            ReportError(game.SourceCode.IndexOf('@'));
+            yield return null; yield return null;
+            Assert.That(input.text, Does.StartWith("public class Inimigo"));
+            AssertErrorRow(1);
+        }
+
+        [UnityTest] public IEnumerator ErrorLine_ClearEditSilentReplacementUndoAndDocumentSwitchRemoveStaleMark()
+        {
+            game.SourceCode = "public class Mago {}";
+            ReportError(0); yield return null; yield return null; AssertErrorRow(0);
+            game.Clear(); yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False);
+            ReportError(0); yield return null;
+            input.text += " "; yield return null; yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False);
+            ReportError(0); yield return null;
+            input.SetTextWithoutNotify("public class Mago { }"); yield return null; yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False);
+            game.SourceCode = "public class Mago {}"; input.text += " ";
+            ReportError(0); yield return null;
+            Assert.That(Undo(), Is.True); yield return null; yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False);
+            ReportError(0); yield return null;
+            Load("other", input.text); yield return null; yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False, "Mesmo texto em outro documento não deve herdar o erro.");
+            game.ShowError(null); yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.False);
+        }
+
+        [UnityTest] public IEnumerator ErrorLine_EmptyAndTrailingNewlineEofHaveVisibleRows()
+        {
+            game.SourceCode = ""; ReportError(0); yield return null; yield return null;
+            Assert.That(ErrorBand().gameObject.activeSelf, Is.True);
+            game.SourceCode = "public class Mago {\r\n";
+            ReportError(game.SourceCode.Length); yield return null; yield return null;
+            AssertErrorRow(1);
+        }
+
+        [UnityTest] public IEnumerator ErrorLine_OffscreenErrorScrollsIntoViewAndBandFollowsScroll()
+        {
+            string source = string.Join("\n", Enumerable.Repeat("// linha", 100));
+            game.SourceCode = source; yield return null; yield return null;
+            ReportError(source.Length - 1); yield return null; yield return null;
+            Assert.That(input.verticalScrollbar.value, Is.GreaterThan(.8f));
+            AssertErrorRow(99);
+            input.verticalScrollbar.value = 0; yield return null; yield return null;
+            var corners = new Vector3[4]; ErrorBand().rectTransform.GetWorldCorners(corners);
+            var viewport = new Vector3[4]; input.textViewport.GetWorldCorners(viewport);
+            Assert.That(corners[1].y, Is.LessThan(viewport[0].y));
+            input.verticalScrollbar.value = 1; yield return null; yield return null;
+            AssertErrorRow(99);
+        }
+
         private Color32 SyntaxColorAt(int offset)
         {
             input.textComponent.ForceMeshUpdate();
