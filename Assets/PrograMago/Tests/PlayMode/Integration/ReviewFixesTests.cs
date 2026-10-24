@@ -57,6 +57,61 @@ namespace PrograMago.Tests.Integration
             GameAudioSettings.Set(GameAudioSettings.MasterKey, master);
             GameAudioSettings.Set(GameAudioSettings.EffectsKey, effects);
         }
+        private Color32 SyntaxColorAt(int offset)
+        {
+            input.textComponent.ForceMeshUpdate();
+            TMP_TextInfo info = input.textComponent.textInfo;
+            TMP_CharacterInfo glyph = info.characterInfo.Take(info.characterCount)
+                .Single(c => c.index == offset && c.isVisible);
+            return info.meshInfo[glyph.materialReferenceIndex].colors32[glyph.vertexIndex];
+        }
+
+        [UnityTest] public IEnumerator SyntaxColors_KeywordsTypesLiteralsAndCommentsUseReadableDistinctColors()
+        {
+            const string source = "public class Mago {\n    private int vida = 5;\n    String nome = \"public\"; // class\n}";
+            Load("colors", source); yield return null; yield return null;
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Assert.That(SyntaxColorAt(source.IndexOf("int", StringComparison.Ordinal)), Is.EqualTo(new Color32(0, 97, 116, 255)));
+            Assert.That(SyntaxColorAt(source.IndexOf('5')), Is.EqualTo(new Color32(138, 67, 13, 255)));
+            Assert.That(SyntaxColorAt(source.LastIndexOf("public", StringComparison.Ordinal)), Is.EqualTo(new Color32(45, 99, 46, 255)));
+            Assert.That(SyntaxColorAt(source.LastIndexOf("class", StringComparison.Ordinal)), Is.EqualTo(new Color32(98, 93, 80, 255)));
+            Assert.That(SyntaxColorAt(source.IndexOf("vida", StringComparison.Ordinal)), Is.EqualTo((Color32)input.textComponent.color));
+            Assert.That(input.text, Is.EqualTo(source));
+            Assert.That(input.richText || input.textComponent.richText, Is.False);
+        }
+
+        [UnityTest] public IEnumerator SyntaxColors_RefreshAfterNativeTypingUndoSwitchAndSilentReplacement()
+        {
+            yield return FocusCode("publ¦");
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.I, character = 'i' });
+            input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = KeyCode.C, character = 'c' });
+            // ProcessEvent only handles KeyPressed; the native OnUpdateSelected also updates the label.
+            input.ForceLabelUpdate();
+            yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo("public"));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Assert.That(Undo(), Is.True); yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo("publ"));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo((Color32)input.textComponent.color));
+            Load("other", "String nome;"); yield return null; yield return null;
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(0, 97, 116, 255)));
+            input.SetTextWithoutNotify("private int vida;"); yield return null; yield return null;
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Load("indent", "publ"); yield return null; yield return null;
+            Assert.That(SyntaxColorAt(0), Is.EqualTo((Color32)input.textComponent.color));
+        }
+
+        [UnityTest] public IEnumerator SyntaxColors_FollowScrolledTextAndKeepLineNumberStyle()
+        {
+            string source = string.Join("\n", Enumerable.Repeat("// public\npublic int vida = 5;", 50));
+            Load("long-colors", source); yield return null; yield return null;
+            input.verticalScrollbar.value = 1; yield return null; yield return null;
+            Assert.That(SyntaxColorAt(source.LastIndexOf("public", StringComparison.Ordinal)), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Assert.That(SyntaxColorAt(source.LastIndexOf("// public", StringComparison.Ordinal) + 3), Is.EqualTo(new Color32(98, 93, 80, 255)));
+            Assert.That(LineNumbers().All(t => ((Color32)t.color).Equals(new Color32(105, 87, 58, 255))), Is.True);
+            Assert.That(input.text, Is.EqualTo(source));
+        }
+
         private IEnumerator FocusCode(string markedSource)
         {
             int caret = markedSource.IndexOf('¦');
