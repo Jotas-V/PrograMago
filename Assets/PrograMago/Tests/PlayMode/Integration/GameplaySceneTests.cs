@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
@@ -239,6 +240,66 @@ namespace PrograMago.Tests.Integration
         }
 
         [UnityTest]
+        public IEnumerator DefeatModal_CenteredCardBlocksBackgroundAndHasOnlyRetryAndMap()
+        {
+            PrepareCombatMago(1, 1, 1, 1, 1);
+            bootstrapper.ShowEnemies(new[] { new EnemyState("golem", "Golem de Gelo", 12, "gelo") });
+            bootstrapper.StartCombat();
+            for (int tick = 0; tick < 300 && !FindSceneObject("CombatDefeatOverlay").activeSelf; tick++)
+                bootstrapper.AdvanceCombatTick();
+            yield return null; yield return null;
+            var overlay = FindSceneObject("CombatDefeatOverlay").GetComponent<RectTransform>();
+            var canvas = overlay.GetComponentInParent<Canvas>().rootCanvas.GetComponent<RectTransform>();
+            Assert.That(overlay.parent, Is.SameAs(canvas));
+            Assert.That(overlay.rect.size, Is.EqualTo(canvas.rect.size));
+            var image = overlay.GetComponent<Image>();
+            Assert.That(image.raycastTarget, Is.True);
+            Assert.That(image.sprite, Is.Null);
+            Assert.That(image.color.a, Is.InRange(.6f, .85f));
+            var card = FindSceneObject("CombatDefeatCard").GetComponent<RectTransform>();
+            Assert.That(card.parent, Is.SameAs(overlay));
+            Assert.That(card.rect.width, Is.InRange(400, 600));
+            Assert.That(FindSceneObjectOrNull("EditAfterDefeatButton"), Is.Null);
+            Assert.That(card.GetComponentsInChildren<Button>().Select(b => b.name),
+                Is.EquivalentTo(new[] { "RetryCombatButton", "DefeatMapButton" }));
+            var title = FindSceneComponent<TMP_Text>("CombatDefeatTitle");
+            var body = FindSceneComponent<TMP_Text>("CombatDefeatBody");
+            Assert.That(title.fontSize, Is.GreaterThanOrEqualTo(28));
+            Assert.That(body.fontSize, Is.GreaterThanOrEqualTo(22));
+            Assert.That(body.text, Does.Contain("código"));
+            var previous = new Vector3[4]; var current = new Vector3[4];
+            title.rectTransform.GetWorldCorners(previous);
+            foreach (string name in new[] { "CombatDefeatBody", "RetryCombatButton", "DefeatMapButton" })
+            {
+                FindSceneObject(name).GetComponent<RectTransform>().GetWorldCorners(current);
+                Assert.That(previous[0].y, Is.GreaterThan(current[1].y), name + " não deve sobrepor o item anterior.");
+                System.Array.Copy(current, previous, 4);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator DefeatModal_ZeroLifeCannotEnableBattleOrStartAnotherCombat()
+        {
+            codeInput.text = "public class Mago {}";
+            PrepareCombatMago(1, 1, 1, 1, 1);
+            bootstrapper.ShowEnemies(new[] { new EnemyState("golem", "Golem de Gelo", 12, "gelo") });
+            bootstrapper.StartCombat();
+            for (int tick = 0; tick < 300 && !FindSceneObject("CombatDefeatOverlay").activeSelf; tick++)
+                bootstrapper.AdvanceCombatTick();
+            var field = typeof(GameplayBootstrapper).GetField("combat", BindingFlags.NonPublic | BindingFlags.Instance);
+            var defeated = (CombatEngine)field.GetValue(bootstrapper);
+            Assert.That(defeated.WizardLife, Is.Zero);
+            bootstrapper.SetInteractionEnabled(true);
+            Assert.That(battleButton.interactable, Is.False);
+            Assert.That(codeInput.interactable, Is.False);
+            bootstrapper.StartCombat(); battleButton.onClick.Invoke();
+            Assert.That(field.GetValue(bootstrapper), Is.SameAs(defeated));
+            Assert.That(defeated.WizardLife, Is.Zero);
+            Assert.That(FindSceneObject("CombatDefeatOverlay").activeSelf, Is.True);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator CombatControls_DefeatOffersARestartWithFullLife()
         {
             PrepareCombatMago(1, 1, 1, 1, 1);
@@ -436,6 +497,32 @@ namespace PrograMago.Tests.Integration
         }
 
         [UnityTest]
+        public IEnumerator FinalEncounterBalance_CombatDefeatRetryRestoresLifeAndPreservesEveryBlock()
+        {
+            PrepareFinalBalanceLesson();
+            battleButton.onClick.Invoke();
+            var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var engine = (CombatEngine)typeof(GameplayBootstrapper).GetField("combat", flags).GetValue(bootstrapper);
+            Assert.That(engine, Is.Not.Null, feedbackText.text);
+            string source = bootstrapper.SourceCode;
+            string active = codeInput.text;
+            engine.ApplyDamage(engine.WizardLife);
+            bootstrapper.AdvanceCombatTick();
+            Assert.That(FindSceneObject("CombatDefeatOverlay").activeSelf, Is.True);
+            FindSceneComponent<Button>("RetryCombatButton").onClick.Invoke();
+            Assert.That(engine.WizardLife, Is.EqualTo(10));
+            Assert.That(typeof(GameplayBootstrapper).GetField("attemptLife", flags).GetValue(bootstrapper), Is.EqualTo(10));
+            Assert.That(engine.WizardPosition, Is.Zero);
+            Assert.That(engine.CurrentTick, Is.Zero);
+            Assert.That(engine.Enemies.All(enemy => enemy.Life == enemy.Source.Vida), Is.True);
+            Assert.That(bootstrapper.SourceCode, Is.EqualTo(source));
+            Assert.That(codeInput.text, Is.EqualTo(active));
+            Assert.That(FindSceneObject("CombatDefeatOverlay").activeSelf, Is.False);
+            Assert.That(battleButton.interactable, Is.False);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator FinalEncounterBalance_InvalidSubmissionsAccumulateDamageAndRetryRestoresLife()
         {
             PrepareFinalBalanceLesson();
@@ -485,6 +572,12 @@ namespace PrograMago.Tests.Integration
             string feedback = feedbackText.text;
             battleButton.onClick.Invoke();
             Assert.That(feedbackText.text, Is.EqualTo(feedback));
+            bootstrapper.SetInteractionEnabled(true);
+            Assert.That(battleButton.interactable, Is.False);
+            Assert.That(codeInput.interactable, Is.False);
+            bootstrapper.StartCombat();
+            Assert.That(typeof(GameplayBootstrapper).GetField("combat", BindingFlags.NonPublic | BindingFlags.Instance)
+                .GetValue(bootstrapper), Is.Null, "A morte por erros não pode iniciar combate com zero de vida.");
             yield return null;
         }
 
@@ -701,17 +794,21 @@ namespace PrograMago.Tests.Integration
         }
 
         [UnityTest]
-        public IEnumerator Timeline_EditAfterDefeatKeepsActionsAvailableAndRemovesProjectiles()
+        public IEnumerator Timeline_RetryAfterDefeatPreservesCodeAndRestoresLifeWithoutEditExit()
         {
             PrepareCombatMago(1, 1, 1, 1, 1);
             bootstrapper.ShowEnemies(new[] { new EnemyState("golem", "Golem de Gelo", 12, "gelo") });
             bootstrapper.StartCombat();
             for (int tick = 0; tick < 300 && !FindSceneObject("CombatDefeatOverlay").activeSelf; tick++)
                 bootstrapper.AdvanceCombatTick();
-            FindSceneComponent<Button>("EditAfterDefeatButton").onClick.Invoke();
+            string original = codeInput.text;
+            Assert.That(FindSceneObjectOrNull("EditAfterDefeatButton"), Is.Null);
+            FindSceneComponent<Button>("RetryCombatButton").onClick.Invoke();
             yield return null;
             Assert.That(FindSceneObject("CombatActionPanel").activeSelf, Is.True);
-            Assert.That(codeInput.interactable, Is.True);
+            Assert.That(codeInput.interactable, Is.False);
+            Assert.That(codeInput.text, Is.EqualTo(original));
+            Assert.That(FindSceneComponent<TMP_Text>("MagoStatsText").text, Does.Contain("Vida: 1/1"));
             Assert.That(Object.FindObjectsByType<CombatProjectileView>(FindObjectsSortMode.None), Is.Empty);
         }
 

@@ -30,11 +30,10 @@ namespace PrograMago.UnityIntegration
             var label = nextBattleButton.GetComponentInChildren<TMP_Text>();
             if (label != null && victoryOverlay.activeSelf && learningFlowPresenter.Progress.HasCompletedJourney)
                 label.text = "Voltar ao mapa";
-            CreateButton("DefeatMapButton", combatDefeatOverlay.transform, "Mapa [M]",
-                new Vector2(0.08f, 0.01f), new Vector2(0.92f, 0.13f))
-                .onClick.AddListener(() => ToggleLevelMap());
-            // Leave enough room for the new navigation action on the defeat card.
-            editAfterDefeatButton.GetComponent<RectTransform>().anchorMin = new Vector2(0.08f, 0.17f);
+            var defeatMap = combatDefeatOverlay.transform.Find("CombatDefeatCard/DefeatMapButton")
+                .GetComponent<UnityEngine.UI.Button>();
+            defeatMap.onClick.RemoveAllListeners();
+            defeatMap.onClick.AddListener(() => ToggleLevelMap());
         }
 
         public bool HandleMapShortcut(bool pressed)

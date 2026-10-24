@@ -120,6 +120,7 @@ namespace PrograMago.UnityIntegration
             LoadTCC40Visuals();
             if (!BindScenePresentation()) { enabled = false; return; }
             ApplyTCC40PresentationArt();
+            EnsureDefeatModal();
             EnsureArenaAtmosphere();
             UpdateArenaPresentation();
             PositionWizardSpawnPoint();
@@ -630,6 +631,7 @@ namespace PrograMago.UnityIntegration
 
         public void SetInteractionEnabled(bool isEnabled)
         {
+            isEnabled &= !HasLostAttempt;
             interactionEnabled = isEnabled;
             battleButton.interactable = isEnabled;
             UpdateWorkspaceUi();
@@ -676,7 +678,7 @@ namespace PrograMago.UnityIntegration
 
         private void HandleBattle()
         {
-            if (IsFinalEncounter && attemptLife == 0) return;
+            if (HasLostAttempt) return;
             StoreWorkspaceText();
             ShowCodeDocument(codeInput.text);
             codeInput.GetComponent<CodeEditorSession>()?.ScrollToStart();
@@ -792,6 +794,7 @@ namespace PrograMago.UnityIntegration
 
         public void StartCombat(params CombatElement[] extraSpells)
         {
+            if (HasLostAttempt) return;
             if (CurrentMago == null || CurrentEnemies.Count == 0)
                 throw new InvalidOperationException("Mago e inimigos aprovados são necessários.");
             if (!TryApplyPreparation()) return;
@@ -839,9 +842,8 @@ namespace PrograMago.UnityIntegration
             else if (combat.Outcome == CombatOutcome.Defeat)
             {
                 if (!combatDefeatOverlay.activeSelf) GameAudio.Play(GameSound.Defeat);
-                combatDefeatOverlay.SetActive(true);
-                pauseCombatButton.gameObject.SetActive(false);
-                combatStatusText.text = "Derrota — tente novamente ou edite o código";
+                ShowDefeatModal();
+                combatStatusText.text = "Derrota — tente novamente com vida cheia";
             }
             return action;
         }
@@ -876,7 +878,9 @@ namespace PrograMago.UnityIntegration
                 combatDefeatOverlay.SetActive(false);
                 SetInteractionEnabled(true);
                 RenderWizard();
+                feedbackText.color = new Color32(40, 82, 100, 255);
                 feedbackText.text = "Nova tentativa — corrija o código e clique em Batalhar.";
+                SaveProgress();
                 return;
             }
             if (combat == null || combat.Outcome != CombatOutcome.Defeat) return;
@@ -887,23 +891,11 @@ namespace PrograMago.UnityIntegration
             combatDefeatOverlay.SetActive(false);
             pauseCombatButton.gameObject.SetActive(true);
             pauseCombatButton.GetComponentInChildren<TMP_Text>().text = "Pausar";
-            combatStatusText.text = "Nova tentativa";
+            combatStatusText.text = "Nova tentativa — vida restaurada";
             RefreshCombatActionButtons();
             RenderCombatState();
             PositionCombatActors();
-        }
-
-        private void EditAfterDefeat()
-        {
-            ResetFinalAttempt();
-            ClearCombatPresentation();
-            if (!ReportBattleDefeat())
-            {
-                HideCombatControls();
-                combat = null;
-                SetTimelineAvailable(timelineAvailable);
-                SetInteractionEnabled(true);
-            }
+            SaveProgress();
         }
 
         private void CreateCombatControls()
@@ -932,9 +924,6 @@ namespace PrograMago.UnityIntegration
             retryCombatButton = CreateButton("RetryCombatButton", combatDefeatOverlay.transform,
                 "Tentar novamente", new Vector2(0.08f, 0.36f),
                 new Vector2(0.92f, 0.60f));
-            editAfterDefeatButton = CreateButton("EditAfterDefeatButton", combatDefeatOverlay.transform,
-                "Editar código", new Vector2(0.08f, 0.08f),
-                new Vector2(0.92f, 0.32f));
             combatDefeatOverlay.SetActive(false);
         }
 

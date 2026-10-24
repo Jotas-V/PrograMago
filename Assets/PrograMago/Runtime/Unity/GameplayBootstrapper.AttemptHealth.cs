@@ -31,8 +31,7 @@ namespace PrograMago.UnityIntegration
             if (attemptLife == 0)
             {
                 GameAudio.Play(GameSound.Defeat);
-                combatDefeatOverlay.SetActive(true);
-                SetInteractionEnabled(false);
+                ShowDefeatModal(true);
             }
             SaveProgress();
         }

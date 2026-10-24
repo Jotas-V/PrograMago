@@ -31,6 +31,17 @@ namespace PrograMago.Tests.UnityIntegration
         }
 
         [Test]
+        public void Scene_DefeatModalIsAuthoredWithoutLegacyEditExit()
+        {
+            var overlay = FindSceneObject("CombatDefeatOverlay").GetComponent<RectTransform>();
+            Assert.That(overlay.parent.GetComponent<Canvas>(), Is.Not.Null);
+            Assert.That(FindSceneObject("CombatDefeatCard").transform.parent, Is.SameAs(overlay));
+            Assert.That(FindSceneObject("CombatDefeatBody"), Is.Not.Null);
+            Assert.That(FindSceneObjectOrNull("EditAfterDefeatButton"), Is.Null);
+            Assert.That(overlay.gameObject.activeSelf, Is.False);
+        }
+
+        [Test]
         public void Scene_PersistsArenaTimelineAndTutorialBeforePlay()
         {
             foreach (string name in new[] { "ForestBackdrop0", "ForestBackdrop1", "ArenaCells",

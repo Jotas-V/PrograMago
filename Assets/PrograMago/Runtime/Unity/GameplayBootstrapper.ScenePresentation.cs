@@ -10,7 +10,6 @@ namespace PrograMago.UnityIntegration
         [SerializeField] private Button addCombatBlockButton;
         [SerializeField] private Button removeCombatBlockButton;
         [SerializeField] private Button retryCombatButton;
-        [SerializeField] private Button editAfterDefeatButton;
         [SerializeField] private Button tutorialPreviousButton;
         [SerializeField] private Button tutorialNextButton;
         [SerializeField] private Button copyEnemyExampleButton;
@@ -21,7 +20,7 @@ namespace PrograMago.UnityIntegration
             if (timelineContent == null || enemyGuide == null || magoStatsText == null ||
                 enemyStatsText == null || combatDefeatOverlay == null || editorPanel == null ||
                 pauseCombatButton == null || combatStatusText == null ||
-                retryCombatButton == null || editAfterDefeatButton == null ||
+                retryCombatButton == null ||
                 tutorialPreviousButton == null || tutorialNextButton == null || copyEnemyExampleButton == null)
             {
                 Debug.LogError("A apresentação da MainScene precisa ser preparada e salva no Editor.");
@@ -46,7 +45,6 @@ namespace PrograMago.UnityIntegration
             RebuildActionArrows();
             pauseCombatButton.onClick.AddListener(ToggleCombatPause);
             retryCombatButton.onClick.AddListener(RetryCombat);
-            editAfterDefeatButton.onClick.AddListener(EditAfterDefeat);
             tutorialPreviousButton.onClick.AddListener(() => { tutorialStep = Mathf.Max(0, tutorialStep - 1); RenderTutorialStep(); });
             tutorialNextButton.onClick.AddListener(() => { tutorialStep = Mathf.Min(5, tutorialStep + 1); RenderTutorialStep(); });
             copyEnemyExampleButton.onClick.AddListener(() => {
@@ -74,6 +72,7 @@ namespace PrograMago.UnityIntegration
             EnsureWorkspaceControls();
             LoadTCC40Visuals();
             ApplyTCC40PresentationArt();
+            EnsureDefeatModal();
             EnsureArenaAtmosphere();
             RestoreTimelineOrder(null);
             DisableLegacyTimelineControls();
