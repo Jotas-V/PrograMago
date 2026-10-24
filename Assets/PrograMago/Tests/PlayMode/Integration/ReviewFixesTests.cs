@@ -101,7 +101,7 @@ namespace PrograMago.Tests.Integration
             Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
             Assert.That(input.textComponent.textInfo.characterInfo[0].origin, Is.EqualTo(oldX));
             input.textComponent.ForceMeshUpdate(); input.textComponent.ForceMeshUpdate();
-            Assert.That(RenderedScaleAt(5), Is.InRange(.7f, 1.07f), "Rebuild não deve acumular escala.");
+            Assert.That(RenderedScaleAt(5), Is.InRange(.7f, 1.13f), "Rebuild não deve acumular escala.");
             yield return new WaitForSecondsRealtime(.2f);
             Assert.That(RenderedScaleAt(4), Is.EqualTo(1).Within(.001f));
             Assert.That(RenderedScaleAt(5), Is.EqualTo(1).Within(.001f));

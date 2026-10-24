@@ -11,7 +11,7 @@ namespace PrograMago.UnityIntegration
     public sealed class CodeTypingPop : MonoBehaviour
     {
         private struct Letter { public int Offset; public float StartedAt; }
-        private const float Duration = .14f;
+        private const float Duration = .16f;
         private const int MaximumLetters = 64;
         private readonly List<Letter> letters = new List<Letter>();
         private TMP_InputField input;
@@ -95,8 +95,8 @@ namespace PrograMago.UnityIntegration
             {
                 float progress = Mathf.Clamp01((Time.unscaledTime - letter.StartedAt) / Duration);
                 float scale = progress < .65f
-                    ? Mathf.Lerp(.78f, 1.06f, Mathf.SmoothStep(0, 1, progress / .65f))
-                    : Mathf.Lerp(1.06f, 1, Mathf.SmoothStep(0, 1, (progress - .65f) / .35f));
+                    ? Mathf.Lerp(.74f, 1.12f, Mathf.SmoothStep(0, 1, progress / .65f))
+                    : Mathf.Lerp(1.12f, 1, Mathf.SmoothStep(0, 1, (progress - .65f) / .35f));
                 for (int i = 0; i < info.characterCount; i++)
                 {
                     TMP_CharacterInfo glyph = info.characterInfo[i];
