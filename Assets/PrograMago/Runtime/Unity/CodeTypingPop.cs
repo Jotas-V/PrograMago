@@ -10,13 +10,12 @@ namespace PrograMago.UnityIntegration
     [DefaultExecutionOrder(200)]
     public sealed class CodeTypingPop : MonoBehaviour
     {
-        private struct Letter { public int Offset; public float StartedAt; public bool Sparked; }
+        private struct Letter { public int Offset; public float StartedAt; }
         private const float Duration = .14f;
         private const int MaximumLetters = 64;
         private readonly List<Letter> letters = new List<Letter>();
         private TMP_InputField input;
         private TMP_Text source;
-        private CodeTypingSparks sparks;
         private TMP_MeshInfo[] baseline;
         private string lastText;
 
@@ -25,14 +24,6 @@ namespace PrograMago.UnityIntegration
             input = GetComponent<TMP_InputField>();
             source = input.textComponent;
             lastText = input.text;
-            var item = new GameObject("CodeTypingSparks", typeof(RectTransform));
-            var rect = item.GetComponent<RectTransform>();
-            rect.SetParent(input.textViewport, false);
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = rect.offsetMax = Vector2.zero;
-            sparks = item.AddComponent<CodeTypingSparks>();
-            sparks.Initialize(source);
         }
 
         private void OnEnable() { source.OnPreRenderText += Rebuilt; }
@@ -62,7 +53,6 @@ namespace PrograMago.UnityIntegration
 
         public void Clear()
         {
-            sparks?.Clear();
             if (lastText == input.text) RestoreVertices();
             letters.Clear();
             baseline = null;
@@ -101,9 +91,8 @@ namespace PrograMago.UnityIntegration
         private void Apply(TMP_TextInfo info)
         {
             if (baseline == null) return;
-            for (int index = 0; index < letters.Count; index++)
+            foreach (Letter letter in letters)
             {
-                Letter letter = letters[index];
                 float progress = Mathf.Clamp01((Time.unscaledTime - letter.StartedAt) / Duration);
                 float scale = progress < .65f
                     ? Mathf.Lerp(.78f, 1.06f, Mathf.SmoothStep(0, 1, progress / .65f))
@@ -112,12 +101,6 @@ namespace PrograMago.UnityIntegration
                 {
                     TMP_CharacterInfo glyph = info.characterInfo[i];
                     if (glyph.index != letter.Offset || !glyph.isVisible) continue;
-                    if (!letter.Sparked)
-                    {
-                        sparks.Queue(glyph.topRight);
-                        letter.Sparked = true;
-                        letters[index] = letter;
-                    }
                     Vector3[] original = baseline[glyph.materialReferenceIndex].vertices;
                     Vector3[] vertices = info.meshInfo[glyph.materialReferenceIndex].vertices;
                     int vertex = glyph.vertexIndex;
@@ -134,7 +117,5 @@ namespace PrograMago.UnityIntegration
             source.OnPreRenderText -= Rebuilt;
             Clear();
         }
-
-        private void OnDestroy() { if (sparks != null) Destroy(sparks.gameObject); }
     }
 }
