@@ -70,10 +70,10 @@ namespace PrograMago.Tests.Integration
         {
             const string source = "public class Mago {\n    private int vida = 5;\n    String nome = \"public\"; // class\n}";
             Load("colors", source); yield return null; yield return null;
-            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(107, 50, 160, 255)));
-            Assert.That(SyntaxColorAt(source.IndexOf("int", StringComparison.Ordinal)), Is.EqualTo(new Color32(0, 97, 116, 255)));
-            Assert.That(SyntaxColorAt(source.IndexOf('5')), Is.EqualTo(new Color32(138, 67, 13, 255)));
-            Assert.That(SyntaxColorAt(source.LastIndexOf("public", StringComparison.Ordinal)), Is.EqualTo(new Color32(45, 99, 46, 255)));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
+            Assert.That(SyntaxColorAt(source.IndexOf("int", StringComparison.Ordinal)), Is.EqualTo(new Color32(0, 104, 130, 255)));
+            Assert.That(SyntaxColorAt(source.IndexOf('5')), Is.EqualTo(new Color32(154, 64, 5, 255)));
+            Assert.That(SyntaxColorAt(source.LastIndexOf("public", StringComparison.Ordinal)), Is.EqualTo(new Color32(36, 109, 43, 255)));
             Assert.That(SyntaxColorAt(source.LastIndexOf("class", StringComparison.Ordinal)), Is.EqualTo(new Color32(98, 93, 80, 255)));
             Assert.That(SyntaxColorAt(source.IndexOf("vida", StringComparison.Ordinal)), Is.EqualTo((Color32)input.textComponent.color));
             Assert.That(input.text, Is.EqualTo(source));
@@ -89,14 +89,14 @@ namespace PrograMago.Tests.Integration
             input.ForceLabelUpdate();
             yield return null; yield return null;
             Assert.That(input.text, Is.EqualTo("public"));
-            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
             Assert.That(Undo(), Is.True); yield return null; yield return null;
             Assert.That(input.text, Is.EqualTo("publ"));
             Assert.That(SyntaxColorAt(0), Is.EqualTo((Color32)input.textComponent.color));
             Load("other", "String nome;"); yield return null; yield return null;
-            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(0, 97, 116, 255)));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(0, 104, 130, 255)));
             input.SetTextWithoutNotify("private int vida;"); yield return null; yield return null;
-            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
             Load("indent", "publ"); yield return null; yield return null;
             Assert.That(SyntaxColorAt(0), Is.EqualTo((Color32)input.textComponent.color));
         }
@@ -106,7 +106,7 @@ namespace PrograMago.Tests.Integration
             string source = string.Join("\n", Enumerable.Repeat("// public\npublic int vida = 5;", 50));
             Load("long-colors", source); yield return null; yield return null;
             input.verticalScrollbar.value = 1; yield return null; yield return null;
-            Assert.That(SyntaxColorAt(source.LastIndexOf("public", StringComparison.Ordinal)), Is.EqualTo(new Color32(107, 50, 160, 255)));
+            Assert.That(SyntaxColorAt(source.LastIndexOf("public", StringComparison.Ordinal)), Is.EqualTo(new Color32(116, 36, 173, 255)));
             Assert.That(SyntaxColorAt(source.LastIndexOf("// public", StringComparison.Ordinal) + 3), Is.EqualTo(new Color32(98, 93, 80, 255)));
             Assert.That(LineNumbers().All(t => ((Color32)t.color).Equals(new Color32(105, 87, 58, 255))), Is.True);
             Assert.That(input.text, Is.EqualTo(source));
@@ -229,15 +229,54 @@ namespace PrograMago.Tests.Integration
             for (int i = 0; i < numbers.Length; i++) AssertNumberBaseline(numbers[i], i);
         }
 
-        [UnityTest] public IEnumerator LineNumbers_WrappedCodeKeepsOneNumberPerLogicalLine()
+        [UnityTest] public IEnumerator LineNumbers_WrappedCodeNumbersEveryVisualLine()
         {
             string source = "// " + string.Join(" ", Enumerable.Repeat("palavra", 30)) + "\nfim";
             Load("wrapped", source); yield return null; yield return null;
             TMP_Text[] numbers = LineNumbers();
             Assert.That(input.textComponent.textInfo.lineCount, Is.GreaterThan(2));
-            Assert.That(numbers.Select(t => t.text), Is.EqualTo(new[] { "1", "2" }));
-            AssertNumberBaseline(numbers[0], 0);
-            AssertNumberBaseline(numbers[1], input.textComponent.textInfo.lineCount - 1);
+            Assert.That(numbers.Select(t => t.text), Is.EqualTo(
+                Enumerable.Range(1, input.textComponent.textInfo.lineCount).Select(n => n.ToString())));
+            for (int i = 0; i < numbers.Length; i++) AssertNumberBaseline(numbers[i], i);
+            Assert.That(input.text, Is.EqualTo(source));
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_PastedMagoWithoutEnterNumbersEveryVisualLine()
+        {
+            const string source = "public class Mago {    private int vida;    private int dano;    private int alcance;    private int iniciativa;    private int velocidadeAtaque;    public Mago(int vida, int dano, int alcance, int iniciativa, int velocidadeAtaque) {        this.vida = vida;        this.dano = dano;        this.alcance = alcance;        this.iniciativa = iniciativa;        this.velocidadeAtaque = velocidadeAtaque;    } } Mago mago = new Mago(5, 5, 5, 5, 5);";
+            Load("paste", source); yield return null; yield return null;
+            int count = input.textComponent.textInfo.lineCount;
+            Assert.That(count, Is.GreaterThan(1));
+            TMP_Text[] numbers = LineNumbers();
+            Assert.That(numbers.Select(t => t.text), Is.EqualTo(
+                Enumerable.Range(1, count).Select(n => n.ToString())));
+            for (int i = 0; i < count; i++) AssertNumberBaseline(numbers[i], i);
+            Assert.That(input.text, Is.EqualTo(source));
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_GutterSitsCloserToLeftEdge()
+        {
+            Load("gutter", "public class Mago {}"); yield return null; yield return null;
+            var gutter = input.transform.Find("CodeLineNumbers").GetComponent<RectTransform>();
+            Assert.That(gutter.offsetMin.x, Is.InRange(0f, 2f));
+        }
+
+        [UnityTest] public IEnumerator LineNumbers_LongUnbrokenDocumentFitsVisualRowDigitsAfterScroll()
+        {
+            string source = string.Join(" ", Enumerable.Repeat("palavra", 3000));
+            Load("long-wrap", source); yield return null; yield return null;
+            int count = input.textComponent.textInfo.lineCount;
+            Assert.That(count, Is.GreaterThan(99));
+            input.verticalScrollbar.value = 1; yield return null; yield return null;
+            TMP_Text[] numbers = LineNumbers();
+            Assert.That(numbers.Last().text, Is.EqualTo(count.ToString()));
+            foreach (TMP_Text number in numbers)
+            {
+                AssertNumberBaseline(number, int.Parse(number.text) - 1);
+                Assert.That(number.preferredWidth, Is.LessThanOrEqualTo(number.rectTransform.rect.width + .5f));
+            }
+            Assert.That(input.textComponent.textInfo.lineCount, Is.EqualTo(count), "O layout deve estabilizar.");
+            Assert.That(input.text, Is.EqualTo(source));
         }
 
         [UnityTest] public IEnumerator LineNumbers_FollowScrollAndOnlyCreateVisibleLabels()

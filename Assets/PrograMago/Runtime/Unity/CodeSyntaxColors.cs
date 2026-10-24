@@ -49,10 +49,10 @@ namespace PrograMago.UnityIntegration
             switch (kind)
             {
                 case CodeSyntaxKind.Keyword:
-                case CodeSyntaxKind.Annotation: return new Color32(107, 50, 160, 255);
-                case CodeSyntaxKind.Type: return new Color32(0, 97, 116, 255);
-                case CodeSyntaxKind.String: return new Color32(45, 99, 46, 255);
-                case CodeSyntaxKind.Number: return new Color32(138, 67, 13, 255);
+                case CodeSyntaxKind.Annotation: return new Color32(116, 36, 173, 255);
+                case CodeSyntaxKind.Type: return new Color32(0, 104, 130, 255);
+                case CodeSyntaxKind.String: return new Color32(36, 109, 43, 255);
+                case CodeSyntaxKind.Number: return new Color32(154, 64, 5, 255);
                 case CodeSyntaxKind.Comment: return new Color32(98, 93, 80, 255);
                 default: return normal;
             }

@@ -1,5 +1,9 @@
 # TCC-50 — Numeração das linhas
 
+> Revisão posterior: a decisão sobre quebras automáticas foi substituída pelo
+> [desenho de linhas visuais](2026-10-24-tcc50-visual-lines-design.md), conforme
+> solicitado pelo usuário. Cada linha exibida agora recebe um número.
+
 Entrega autorizada em 24/10/2026 na branch `feedbacks`.
 Issue: https://linear.app/jotas/issue/TCC-50
 

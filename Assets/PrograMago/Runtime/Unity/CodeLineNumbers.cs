@@ -8,7 +8,6 @@ namespace PrograMago.UnityIntegration
     [DefaultExecutionOrder(100)]
     public sealed class CodeLineNumbers : MonoBehaviour
     {
-        private readonly List<int> lineStarts = new List<int>();
         private readonly List<TMP_Text> labels = new List<TMP_Text>();
         private readonly List<int> labelNumbers = new List<int>();
         private TMP_InputField input;
@@ -35,7 +34,7 @@ namespace PrograMago.UnityIntegration
             var background = item.GetComponent<UnityEngine.UI.Image>();
             background.color = new Color32(105, 87, 58, 16);
             background.raycastTarget = false;
-            UpdateLayout();
+            UpdateLayout(1);
         }
 
         private void OnEnable()
@@ -43,23 +42,13 @@ namespace PrograMago.UnityIntegration
             gutter.gameObject.SetActive(true);
         }
 
-        private bool UpdateLayout()
+        private bool UpdateLayout(int lineCount)
         {
             string text = input.text;
             bool changed = lastText != text;
-            if (changed)
-            {
-                lastText = text;
-                lineStarts.Clear();
-                lineStarts.Add(0);
-                for (int i = 0; i < text.Length; i++)
-                {
-                    if (text[i] == '\n' || text[i] == '\r' &&
-                        (i + 1 == text.Length || text[i + 1] != '\n')) lineStarts.Add(i + 1);
-                }
-            }
+            lastText = text;
 
-            int requiredDigits = lineStarts.Count.ToString().Length;
+            int requiredDigits = Mathf.Max(1, lineCount).ToString().Length;
             if (digits != requiredDigits || font != source.font || fontSize != source.fontSize)
             {
                 digits = requiredDigits;
@@ -74,8 +63,9 @@ namespace PrograMago.UnityIntegration
             viewport.offsetMin = min;
             gutter.anchorMin = viewport.anchorMin;
             gutter.anchorMax = new Vector2(viewport.anchorMin.x, viewport.anchorMax.y);
-            gutter.offsetMin = new Vector2(originalLeft, viewport.offsetMin.y);
-            gutter.offsetMax = new Vector2(originalLeft + gutterWidth, viewport.offsetMax.y);
+            float gutterLeft = Mathf.Max(0, originalLeft - 8);
+            gutter.offsetMin = new Vector2(gutterLeft, viewport.offsetMin.y);
+            gutter.offsetMax = new Vector2(gutterLeft + gutterWidth, viewport.offsetMax.y);
             if (viewportSize != viewport.rect.size)
             {
                 viewportSize = viewport.rect.size;
@@ -87,28 +77,28 @@ namespace PrograMago.UnityIntegration
         private void LateUpdate()
         {
             // Create and activate labels before Canvas rebuilds its graphic/material lists.
-            if (UpdateLayout() || source.havePropertiesChanged) source.ForceMeshUpdate();
+            if (UpdateLayout(source.textInfo.lineCount) || source.havePropertiesChanged) source.ForceMeshUpdate();
+            // A wider number column can wrap the code again at a digit boundary.
+            // Settle its width using the rendered rows before placing the labels.
+            while (digits != Mathf.Max(1, source.textInfo.lineCount).ToString().Length)
+            {
+                UpdateLayout(source.textInfo.lineCount);
+                source.ForceMeshUpdate();
+            }
             RenderNumbers(source.textInfo);
         }
 
         private void RenderNumbers(TMP_TextInfo info)
         {
             int used = 0;
-            int logicalLine = 0;
             for (int i = 0; i < info.lineCount; i++)
             {
                 TMP_LineInfo line = info.lineInfo[i];
                 if (line.firstCharacterIndex >= info.characterCount) continue;
-                int offset = info.characterInfo[line.firstCharacterIndex].index;
-                while (logicalLine + 1 < lineStarts.Count && lineStarts[logicalLine + 1] <= offset)
-                    logicalLine++;
-                // A wrapped continuation belongs to the same source line.
-                if (offset != lineStarts[logicalLine]) continue;
-
                 float top = GutterY(line.ascender);
                 float bottom = GutterY(line.descender);
                 if (top < gutter.rect.yMin || bottom > gutter.rect.yMax) continue;
-                RenderNumber(used++, logicalLine + 1, GutterY(line.baseline));
+                RenderNumber(used++, i + 1, GutterY(line.baseline));
             }
             if (info.characterCount == 0 && input.text.Length == 0)
             {
