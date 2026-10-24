@@ -51,11 +51,12 @@ MonoBehaviour:
       vazio."
     criterion: 0
     completionMode: 1
-    victoryTitle: "Primeira batalha conclu\xEDda!"
-    victoryAchievement: "Voc\xEA aplicou o conceito: Classe, objeto e primeira declara\xE7\xE3o."
-    victoryReview: "Voc\xEA declarou uma classe: o modelo existe, mas ainda n\xE3o
-      criou um objeto. Na pr\xF3xima fase, vamos definir os atributos desse modelo.\n\nEsta
-      p\xE1gina permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryTitle: Classe Mago declarada!
+    victoryAchievement: "Voc\xEA criou o modelo Mago, com uma declara\xE7\xE3o p\xFAblica
+      e um corpo delimitado por chaves."
+    victoryReview: "A classe define o modelo; ainda n\xE3o h\xE1 um objeto nem combate.
+      Na pr\xF3xima fase, voc\xEA adicionar\xE1 os atributos que descrevem o estado
+      do Mago.\n\nReleia esta li\xE7\xE3o no Grim\xF3rio do Mago."
   - id: mago-private-state
     chapter: 1
     order: 2
@@ -90,11 +91,11 @@ MonoBehaviour:
     criterion: 1
     completionMode: 1
     victoryTitle: Estado protegido!
-    victoryAchievement: "Voc\xEA aplicou o conceito: Atributos, tipos de dados e
-      encapsulamento."
-    victoryReview: "Os atributos guardam o estado. O acesso privado mant\xE9m esses
-      dados dentro da classe; a pr\xF3xima etapa prepara os valores de um objeto.\n\nEsta
-      p\xE1gina permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA declarou vida, dano, alcance, iniciativa e velocidadeAtaque
+      como atributos inteiros e privados de Mago."
+    victoryReview: "Os atributos guardam o estado de cada objeto. private restringe
+      o acesso direto \xE0 pr\xF3pria classe. A seguir, o construtor receber\xE1
+      os valores iniciais do Mago.\n\nReleia esta li\xE7\xE3o no Grim\xF3rio do Mago."
   - id: mago-constructor-object
     chapter: 1
     order: 3
@@ -136,11 +137,12 @@ MonoBehaviour:
     criterion: 2
     completionMode: 1
     victoryTitle: O Mago ganhou vida!
-    victoryAchievement: "Voc\xEA aplicou o conceito: Construtor, par\xE2metros, this
-      e cria\xE7\xE3o de um objeto."
-    victoryReview: "O construtor recebe valores e prepara os atributos. A cria\xE7\xE3o
-      da inst\xE2ncia usa esse construtor; confira a diferen\xE7a entre modelo e
-      objeto.\n\nEsta p\xE1gina permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA definiu o construtor e criou uma inst\xE2ncia de
+      Mago com sua distribui\xE7\xE3o de pontos."
+    victoryReview: "new cria o objeto e envia os argumentos ao construtor; this identifica
+      os atributos que recebem esses valores. Voc\xEA respeitou o limite de 25 pontos.
+      A seguir, aprender\xE1 a alterar esse estado com setters.\n\nReleia esta li\xE7\xE3o
+      no Grim\xF3rio do Mago."
   - id: mago-setters
     chapter: 1
     order: 4
@@ -185,11 +187,12 @@ MonoBehaviour:
     criterion: 8
     completionMode: 1
     victoryTitle: "Atributos ajust\xE1veis!"
-    victoryAchievement: "Voc\xEA aplicou o conceito: Setters: declarar um m\xE9todo
-      e depois cham\xE1-lo."
-    victoryReview: "Voc\xEA definiu m\xE9todos que alteram atributos privados. Declarar
-      os setters \xE9 diferente de cham\xE1-los por uma inst\xE2ncia em Ajustes.\n\nEsta
-      p\xE1gina permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA definiu os cinco setters que permitem alterar os
+      atributos privados do Mago."
+    victoryReview: "Declarar um setter ensina o objeto a alterar um valor. Cham\xE1-lo
+      em Ajustes \xE9 opcional e mant\xE9m o limite de 25 pontos. No pr\xF3ximo desafio,
+      voc\xEA criar\xE1 um Inimigo e enfrentar\xE1 o Boneco.\n\nReleia esta li\xE7\xE3o
+      no Grim\xF3rio do Mago."
   - id: enemy-object
     chapter: 2
     order: 5
@@ -233,11 +236,12 @@ MonoBehaviour:
     criterion: 3
     completionMode: 0
     victoryTitle: "Advers\xE1rio derrotado!"
-    victoryAchievement: "Voc\xEA aplicou o conceito: Outra classe, dados de texto
-      e getter."
-    victoryReview: "Mago e Inimigo t\xEAm responsabilidades distintas. O getter consulta
-      e devolve um dado; o setter recebe um valor para alter\xE1-lo.\n\nEsta p\xE1gina
-      permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA criou a classe Inimigo, instanciou o Boneco de Treinamento
+      e venceu seu primeiro combate."
+    victoryReview: "O construtor guarda nome, vida e elemento. getElemento consulta
+      esse dado privado e o devolve com return; um getter consulta, um setter altera.
+      A seguir, voc\xEA declarar\xE1 e chamar\xE1 a primeira magia.\n\nReleia esta
+      li\xE7\xE3o no Grim\xF3rio do Mago."
   - id: first-spell-method
     chapter: 2
     order: 6
@@ -277,11 +281,12 @@ MonoBehaviour:
     criterion: 4
     completionMode: 0
     victoryTitle: A primeira magia funcionou!
-    victoryAchievement: "Voc\xEA aplicou o conceito: M\xE9todo com par\xE2metro e
-      chamada por um objeto."
-    victoryReview: "O m\xE9todo descreve o comportamento; a chamada pede sua execu\xE7\xE3o.
-      O argumento enviado representa o inimigo recebido pelo par\xE2metro.\n\nEsta
-      p\xE1gina permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA declarou lancarMagia e fez o Mago chamar o m\xE9todo
+      passando o Boneco como alvo."
+    victoryReview: "O par\xE2metro Inimigo recebe o objeto enviado na chamada. O
+      corpo fica vazio nesta atividade: a simula\xE7\xE3o aplica o ataque. A seguir,
+      voc\xEA criar\xE1 Piromante como uma especializa\xE7\xE3o de Mago.\n\nReleia
+      esta li\xE7\xE3o no Grim\xF3rio do Mago."
   - id: elemental-inheritance
     chapter: 3
     order: 7
@@ -319,11 +324,13 @@ MonoBehaviour:
       dos objetos anteriores."
     criterion: 5
     completionMode: 0
-    victoryTitle: Poder elemental desbloqueado!
-    victoryAchievement: "Voc\xEA aplicou o conceito: Heran\xE7a: classe base e especializa\xE7\xE3o."
-    victoryReview: "Piromante \xE9 uma especializa\xE7\xE3o de Mago. A heran\xE7a
-      representa essa rela\xE7\xE3o sem copiar todo o modelo base.\n\nEsta p\xE1gina
-      permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryTitle: "Piromante \xE9 um Mago!"
+    victoryAchievement: "Voc\xEA declarou Piromante como uma subclasse de Mago e
+      venceu o combate preservando seu c\xF3digo anterior."
+    victoryReview: "extends expressa a rela\xE7\xE3o entre a especializa\xE7\xE3o
+      e a classe base. Nesta fase, Piromante ainda tem corpo vazio; a escolha de
+      formas vir\xE1 depois. O pr\xF3ximo passo \xE9 sobrescrever a magia.\n\nReleia
+      esta li\xE7\xE3o no Grim\xF3rio do Mago."
   - id: spell-override
     chapter: 3
     order: 8
@@ -363,11 +370,12 @@ MonoBehaviour:
     criterion: 6
     completionMode: 0
     victoryTitle: Magia especializada!
-    victoryAchievement: "Voc\xEA aplicou o conceito: Sobrescrita e reutiliza\xE7\xE3o
-      com super."
-    victoryReview: "A sobrescrita define uma vers\xE3o na subclasse. A chamada com
-      super reutiliza o comportamento da base com o mesmo alvo.\n\nEsta p\xE1gina
-      permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA sobrescreveu lancarMagia em Piromante, reutilizou
+      a magia herdada e derrotou o Golem de Gelo."
+    victoryReview: "@Override identifica a vers\xE3o da subclasse. super.lancarMagia
+      encaminha o mesmo alvo ao comportamento da base. No desafio final, voc\xEA
+      escolher\xE1 a forma do Mago conforme o elemento de cada inimigo.\n\nReleia
+      esta li\xE7\xE3o no Grim\xF3rio do Mago."
   - id: final-polymorphism
     chapter: 4
     order: 9
@@ -419,8 +427,9 @@ MonoBehaviour:
     criterion: 7
     completionMode: 0
     victoryTitle: "Jornada conclu\xEDda!"
-    victoryAchievement: "Voc\xEA aplicou o conceito: Polimorfismo e decis\xE3o por
-      elemento."
-    victoryReview: "A refer\xEAncia comum aponta para objetos especializados. Sua
-      decis\xE3o escolhe o objeto, e a mesma chamada de magia usa o comportamento
-      dessa forma.\n\nEsta p\xE1gina permanece dispon\xEDvel no Grim\xF3rio do Mago."
+    victoryAchievement: "Voc\xEA venceu os quatro alvos escolhendo a forma do Mago
+      de acordo com o elemento de cada inimigo."
+    victoryReview: "Sua refer\xEAncia Mago aponta para o objeto escolhido por if/else.
+      A mesma chamada de magia usa essa forma: isso \xE9 polimorfismo. Voc\xEA reuniu
+      classes, objetos, encapsulamento, m\xE9todos, heran\xE7a e sobrescrita nesta
+      estrat\xE9gia.\n\nReleia esta li\xE7\xE3o no Grim\xF3rio do Mago."

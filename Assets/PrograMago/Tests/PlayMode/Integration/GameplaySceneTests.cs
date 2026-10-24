@@ -939,7 +939,7 @@ namespace PrograMago.Tests.Integration
 
             Assert.That(victoryOverlay.activeSelf, Is.True);
             Assert.That(FindSceneComponent<TMP_Text>("VictoryTitleText").text,
-                Does.Contain("Primeira batalha concluída"));
+                Does.Contain("Classe Mago declarada"));
         }
 
         [UnityTest]
@@ -1035,7 +1035,7 @@ namespace PrograMago.Tests.Integration
             Assert.That(victoryOverlay.activeSelf, Is.True);
             Assert.That(
                 FindSceneComponent<TMP_Text>("VictoryTitleText").text,
-                Is.EqualTo("Primeira batalha concluída!"));
+                Is.EqualTo("Classe Mago declarada!"));
             Assert.That(FindSceneComponent<TMP_Text>("VictoryAchievementText").text, Is.Not.Empty);
             Assert.That(
                 FindSceneComponent<TMP_Text>("VictoryReviewText").text,

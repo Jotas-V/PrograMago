@@ -319,6 +319,61 @@ namespace PrograMago.Tests.UnityIntegration
         }
 
         [Test]
+        public void LearningPathAsset_VictoryDescribesWhatWasActuallyCompleted()
+        {
+            Type assetType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("PrograMago.UnityIntegration.LearningPathAsset"))
+                .Single(type => type != null);
+            UnityEngine.Object asset = AssetDatabase.LoadAssetAtPath(
+                "Assets/PrograMago/Content/LearningPath.asset", assetType);
+            var path = (LearningPath)assetType.GetMethod("ToDomain").Invoke(asset, null);
+
+            foreach (BattleDefinition battle in path.Battles)
+            {
+                if (battle.CompletionMode == BattleCompletionMode.OnCodeValidated)
+                    Assert.That(battle.Victory.Title, Does.Not.Contain("batalha").IgnoreCase,
+                        battle.Id + " termina por validação de código, sem combate.");
+                Assert.That(battle.Victory.Achievement, Does.Not.StartWith("Você aplicou o conceito:"),
+                    battle.Id + " deve explicar a conquista concreta.");
+            }
+            BattleDefinition inheritance = path.Battles.Single(b => b.Criterion == ValidationCriterion.ExtendMago);
+            Assert.That(inheritance.Victory.Title, Does.Not.Contain("Poder elemental desbloqueado"),
+                "A declaração da subclasse ainda não libera a escolha de formas.");
+        }
+
+        [Test]
+        public void GrimoireAuthoringRefresh_PreservesReviewedVictoryMessages()
+        {
+            Type assetType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("PrograMago.UnityIntegration.LearningPathAsset"))
+                .Single(type => type != null);
+            UnityEngine.Object asset = AssetDatabase.LoadAssetAtPath(
+                "Assets/PrograMago/Content/LearningPath.asset", assetType);
+            string original = EditorJsonUtility.ToJson(asset);
+            bool wasDirty = EditorUtility.IsDirty(asset);
+            var before = (LearningPath)assetType.GetMethod("ToDomain").Invoke(asset, null);
+            Type authoring = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(assembly => assembly.GetType("PrograMago.Editor.TCC48GrimoireContent"))
+                .Single(type => type != null);
+            try
+            {
+                authoring.GetMethod("Apply").Invoke(null, null);
+                var after = (LearningPath)assetType.GetMethod("ToDomain").Invoke(asset, null);
+                Assert.That(after.Battles.Select(b => b.Victory.Title),
+                    Is.EqualTo(before.Battles.Select(b => b.Victory.Title)));
+                Assert.That(after.Battles.Select(b => b.Victory.Achievement),
+                    Is.EqualTo(before.Battles.Select(b => b.Victory.Achievement)));
+                Assert.That(after.Battles.Select(b => b.Victory.Review),
+                    Is.EqualTo(before.Battles.Select(b => b.Victory.Review)));
+            }
+            finally
+            {
+                EditorJsonUtility.FromJsonOverwrite(original, asset);
+                if (!wasDirty) EditorUtility.ClearDirty(asset);
+            }
+        }
+
+        [Test]
         public void LearningPathAsset_PhaseOneContentUsesFiveIntegerAttributes()
         {
             const string assetPath = "Assets/PrograMago/Content/LearningPath.asset";

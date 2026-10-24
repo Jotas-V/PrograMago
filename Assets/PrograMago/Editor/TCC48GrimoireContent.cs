@@ -3,7 +3,8 @@ using PrograMago.UnityIntegration;
 
 namespace PrograMago.Editor
 {
-    // Authoring source for the serialized learning path, shared by gameplay and the book.
+        // Lesson authoring source shared by gameplay and the book.
+        // Victory messages are maintained separately in LearningPath.asset.
     public static class TCC48GrimoireContent
     {
         private sealed class Page
@@ -106,17 +107,6 @@ namespace PrograMago.Editor
                 "Revise as três formas, a mesma distribuição de pontos, o caso neutro e a chamada pela referência comum depois da decisão.")
         };
 
-        private static readonly string[] Reviews = {
-            "Você declarou uma classe: o modelo existe, mas ainda não criou um objeto. Na próxima fase, vamos definir os atributos desse modelo.",
-            "Os atributos guardam o estado. O acesso privado mantém esses dados dentro da classe; a próxima etapa prepara os valores de um objeto.",
-            "O construtor recebe valores e prepara os atributos. A criação da instância usa esse construtor; confira a diferença entre modelo e objeto.",
-            "Você definiu métodos que alteram atributos privados. Declarar os setters é diferente de chamá-los por uma instância em Ajustes.",
-            "Mago e Inimigo têm responsabilidades distintas. O getter consulta e devolve um dado; o setter recebe um valor para alterá-lo.",
-            "O método descreve o comportamento; a chamada pede sua execução. O argumento enviado representa o inimigo recebido pelo parâmetro.",
-            "Piromante é uma especialização de Mago. A herança representa essa relação sem copiar todo o modelo base.",
-            "A sobrescrita define uma versão na subclasse. A chamada com super reutiliza o comportamento da base com o mesmo alvo.",
-            "A referência comum aponta para objetos especializados. Sua decisão escolhe o objeto, e a mesma chamada de magia usa o comportamento dessa forma." };
-
         public static void Apply()
         {
             var asset = AssetDatabase.LoadAssetAtPath<LearningPathAsset>("Assets/PrograMago/Content/LearningPath.asset");
@@ -129,8 +119,6 @@ namespace PrograMago.Editor
                 Set(entry, "usageExample", page.example); Set(entry, "gameEffect", page.effect); Set(entry, "task", page.task);
                 var hints = entry.FindPropertyRelative("hints"); hints.arraySize = page.hints.Length;
                 for (int j = 0; j < page.hints.Length; j++) hints.GetArrayElementAtIndex(j).stringValue = page.hints[j];
-                Set(entry, "victoryAchievement", "Você aplicou o conceito: " + page.concept);
-                Set(entry, "victoryReview", Reviews[i] + "\n\nEsta página permanece disponível no Grimório do Mago.");
             }
             serialized.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(asset);
         }

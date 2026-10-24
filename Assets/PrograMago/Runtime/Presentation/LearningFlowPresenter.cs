@@ -184,8 +184,8 @@ namespace PrograMago.Presentation
             if (isPhaseComplete)
             {
                 content = new BattleVictoryContent(
-                    "Fase 1 concluída!",
-                    $"{content.Achievement} Tentativas na fase: {Progress.TotalPhaseOneAttempts}.",
+                    content.Title,
+                    $"{content.Achievement} Tentativas no arco 1: {Progress.TotalPhaseOneAttempts}.",
                     content.Review);
             }
 

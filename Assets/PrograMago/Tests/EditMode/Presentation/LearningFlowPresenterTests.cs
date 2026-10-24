@@ -322,6 +322,41 @@ namespace PrograMago.Tests.Presentation
             Assert.That(view.RestartProgressHidden, Is.True);
         }
 
+        [TestCase(3)]
+        [TestCase(4)]
+        public void FirstArcVictory_PreservesCurrentLessonTitleAndCountsArcAttempts(int lessonCount)
+        {
+            var battles = new System.Collections.Generic.List<BattleDefinition>();
+            for (int index = 0; index < lessonCount; index++)
+                battles.Add(CreateBattle("lesson-" + index, index + 1, ValidationCriterion.DeclareMagoClass));
+            BattleDefinition enemy = CreateBattle("enemy", lessonCount + 1,
+                ValidationCriterion.ConstructAndInstantiateEnemy);
+            battles.Add(new BattleDefinition(enemy.Id, 2, enemy.Order, enemy.Lesson,
+                enemy.Hints, enemy.Criterion, enemy.Victory, enemy.CompletionMode));
+            var view = new FakeLearningFlowView();
+            LearningFlowPresenter presenter = CreatePresenterForPath(new LearningPath(battles),
+                new FakeCodeEditorView(), new FakeFeedbackView(), new FakeArenaView(), view);
+            presenter.Initialize();
+
+            for (int index = 0; index < lessonCount; index++)
+            {
+                presenter.HandleSubmission(SubmitCodeResult.Success(true, ValidationCriterion.DeclareMagoClass));
+                Assert.That(presenter.ReportBattleVictory(), Is.True);
+                if (index < lessonCount - 1) Assert.That(presenter.NextBattle(), Is.True);
+            }
+
+            Assert.That(view.Victory.Title, Is.EqualTo(battles[lessonCount - 1].Victory.Title));
+            Assert.That(view.Victory.Achievement, Does.Contain($"Tentativas no arco 1: {lessonCount}."));
+            Assert.That(view.Victory.Review, Is.EqualTo(battles[lessonCount - 1].Victory.Review));
+            Assert.That(view.IsPhaseComplete, Is.True);
+            Assert.That(view.IsFinalBattle, Is.False);
+            Assert.That(presenter.Progress.CanContinueAfterVictory, Is.True);
+
+            presenter.Initialize();
+            Assert.That(view.Victory.Title, Is.EqualTo(battles[lessonCount - 1].Victory.Title),
+                "Reabrir uma revisão não deve recuperar o título antigo de fase 1.");
+        }
+
         private static LearningFlowPresenter CreatePresenter(
             ICodeEditorView editor,
             IFeedbackView feedback,
@@ -441,6 +476,8 @@ namespace PrograMago.Tests.Presentation
 
             public bool IsFinalBattle { get; private set; }
 
+            public bool IsPhaseComplete { get; private set; }
+
             public bool VictoryHidden { get; private set; }
 
             public bool InteractionEnabled { get; private set; }
@@ -465,6 +502,7 @@ namespace PrograMago.Tests.Presentation
             {
                 Victory = content;
                 IsFinalBattle = isFinalBattle;
+                IsPhaseComplete = isPhaseComplete;
                 VictoryHidden = false;
             }
 
