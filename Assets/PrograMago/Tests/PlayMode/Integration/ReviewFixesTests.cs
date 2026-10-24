@@ -164,6 +164,70 @@ namespace PrograMago.Tests.Integration
                     Is.EqualTo(glyph.vertex_BL.position), "A geometria antiga não pode reaparecer no novo documento.");
         }
 
+        private UnityEngine.UI.MaskableGraphic SparkLayer()
+        {
+            Transform layer = input.textViewport.Find("CodeTypingSparks");
+            Assert.That(layer, Is.Not.Null, "Faíscas devem ficar numa camada recortada pela viewport.");
+            return layer.GetComponent<UnityEngine.UI.MaskableGraphic>();
+        }
+
+        [UnityTest] public IEnumerator TypingSparks_NativeTypingEmitsSmallNonInteractiveQuadsThenExpires()
+        {
+            yield return FocusCode("publ¦"); TypeCharacter('i', KeyCode.I);
+            yield return new WaitForEndOfFrame();
+            var layer = SparkLayer();
+            Assert.That(layer.raycastTarget, Is.False);
+            Assert.That(layer.maskable, Is.True);
+            Assert.That(layer.transform.parent.GetComponent<UnityEngine.UI.RectMask2D>(), Is.Not.Null);
+            Mesh mesh = layer.canvasRenderer.GetMesh();
+            Assert.That(mesh.vertexCount, Is.GreaterThan(0));
+            Assert.That(mesh.vertexCount, Is.LessThanOrEqualTo(12), "Até três faíscas por letra.");
+            Assert.That(mesh.colors32.Any(c => c.a > 0), Is.True);
+            Vector3 center = layer.transform.InverseTransformPoint(input.textComponent.transform.TransformPoint(
+                input.textComponent.textInfo.characterInfo[4].topRight));
+            Assert.That(mesh.vertices.All(v => Vector3.Distance(v, center) < 24), Is.True);
+            Assert.That(input.text, Is.EqualTo("publi"));
+            Assert.That(input.stringPosition, Is.EqualTo(5));
+            yield return new WaitForSecondsRealtime(.25f); yield return new WaitForEndOfFrame();
+            Assert.That(layer.canvasRenderer.GetMesh().vertexCount, Is.Zero);
+        }
+
+        [UnityTest] public IEnumerator TypingSparks_UndoLoadPasteAndWhitespaceDoNotEmitParticles()
+        {
+            yield return FocusCode("ab¦"); TypeCharacter('x', KeyCode.X);
+            yield return new WaitForEndOfFrame();
+            Assert.That(SparkLayer().canvasRenderer.GetMesh().vertexCount, Is.GreaterThan(0));
+            Undo(); yield return null; yield return new WaitForEndOfFrame();
+            Assert.That(SparkLayer().canvasRenderer.GetMesh().vertexCount, Is.Zero);
+            TypeCharacter(' ', KeyCode.Space); yield return new WaitForEndOfFrame();
+            Assert.That(SparkLayer().canvasRenderer.GetMesh().vertexCount, Is.Zero);
+            string previousClipboard = GUIUtility.systemCopyBuffer;
+            try
+            {
+                GUIUtility.systemCopyBuffer = "public class Mago {}";
+                input.ProcessEvent(new Event {type=EventType.KeyDown,keyCode=KeyCode.V,modifiers=EventModifiers.Control});
+                input.ForceLabelUpdate(); yield return null; yield return new WaitForEndOfFrame();
+                Assert.That(input.text, Does.Contain("public class Mago {}"));
+                Assert.That(SparkLayer().canvasRenderer.GetMesh().vertexCount, Is.Zero);
+            }
+            finally { GUIUtility.systemCopyBuffer = previousClipboard; }
+            Load("spark-other", "public class Mago {}"); yield return new WaitForEndOfFrame();
+            Assert.That(SparkLayer().canvasRenderer.GetMesh().vertexCount, Is.Zero);
+        }
+
+        [UnityTest] public IEnumerator TypingSparks_RapidTypingBoundsGeometryAndReusesOneLayer()
+        {
+            yield return FocusCode("¦");
+            for (int i = 0; i < 80; i++) TypeCharacter('a', KeyCode.A);
+            yield return new WaitForEndOfFrame();
+            var layer = SparkLayer();
+            Assert.That(layer.canvasRenderer.GetMesh().vertexCount, Is.InRange(4, 192));
+            Assert.That(layer.transform.childCount, Is.Zero, "Partículas não devem criar objetos por tecla.");
+            Assert.That(input.text, Is.EqualTo(new string('a', 80)));
+            input.SetTextWithoutNotify("public class Mago {}"); yield return null; yield return new WaitForEndOfFrame();
+            Assert.That(layer.canvasRenderer.GetMesh().vertexCount, Is.Zero);
+        }
+
         private UnityEngine.UI.Image ErrorBand()
         {
             Transform band = input.textViewport.Find("CodeErrorLine");
