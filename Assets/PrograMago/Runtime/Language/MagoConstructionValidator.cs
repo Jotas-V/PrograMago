@@ -170,7 +170,7 @@ namespace PrograMago.Language
                 attributes.Add(name.Lexeme);
                 if (index >= tokens.Count || tokens[index].Kind != TokenKind.Semicolon)
                 {
-                    return At(tokens, index, "SYN003", $"Finalize o atributo {name.Lexeme} com ;.");
+                    return From("SYN003", name, $"Finalize o atributo {name.Lexeme} com ;.");
                 }
 
                 index++;

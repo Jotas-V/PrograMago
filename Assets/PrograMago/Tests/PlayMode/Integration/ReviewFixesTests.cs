@@ -215,12 +215,16 @@ namespace PrograMago.Tests.Integration
                 .Last(c => c.index <= offset).lineNumber;
             Assert.That(row, Is.GreaterThan(0));
             AssertErrorRow(row);
+            TMP_Text feedback = GameObject.Find("FeedbackText").GetComponent<TMP_Text>();
+            Assert.That(feedback.text, Does.StartWith($"Mago · linha {row + 1}:"));
             input.textViewport.offsetMax -= new Vector2(240, 0);
             yield return null; yield return null;
             int resized = input.textComponent.textInfo.characterInfo.Take(input.textComponent.textInfo.characterCount)
                 .Last(c => c.index <= offset).lineNumber;
             Assert.That(resized, Is.GreaterThan(row));
             AssertErrorRow(resized);
+            Assert.That(feedback.text, Does.StartWith($"Mago · linha {resized + 1}:"));
+            Assert.That(feedback.richText, Is.False, "Trechos do código devem aparecer literalmente.");
             Assert.That(input.text, Is.EqualTo(source));
             Assert.That(SyntaxColorAt(0), Is.EqualTo(new Color32(116, 36, 173, 255)));
         }

@@ -8,6 +8,7 @@ namespace PrograMago.UnityIntegration
     [DefaultExecutionOrder(100)]
     public sealed class CodeLineNumbers : MonoBehaviour
     {
+        public event System.Action<int> ErrorLineChanged;
         private readonly List<TMP_Text> labels = new List<TMP_Text>();
         private readonly List<int> labelNumbers = new List<int>();
         private TMP_InputField input;
@@ -140,6 +141,7 @@ namespace PrograMago.UnityIntegration
         private void RenderError(TMP_TextInfo info)
         {
             if (errorOffset < 0) return;
+            int previousRow = errorRow;
             errorRow = 0;
             for (int i = 0; i < info.characterCount && info.characterInfo[i].index <= errorOffset; i++)
                 errorRow = info.characterInfo[i].lineNumber;
@@ -166,6 +168,7 @@ namespace PrograMago.UnityIntegration
             errorBand.rectTransform.anchoredPosition = new Vector2(0, viewportTop - viewport.rect.yMax);
             errorBand.rectTransform.sizeDelta = new Vector2(0, height);
             errorBand.gameObject.SetActive(true);
+            if (errorRow != previousRow) ErrorLineChanged?.Invoke(errorRow + 1);
         }
 
         private void RenderNumbers(TMP_TextInfo info)

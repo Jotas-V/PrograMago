@@ -430,9 +430,12 @@ namespace PrograMago.Tests.UnityIntegration
             Assert.That(enemyBattle.Lesson.Task, Does.Contain("10"));
             Assert.That(enemyBattle.Lesson.Task, Does.Contain("neutro"));
             Assert.That(enemyBattle.Lesson.UsageExample, Does.Contain("getTitulo"));
-            Assert.That(guidance, Does.Contain("devolver"));
-            Assert.That(guidance, Does.Not.Contain("public String getElemento()"),
-                "A ajuda deve orientar a consulta sem entregar o getter da atividade.");
+            Assert.That(guidance, Does.Contain("devolve"));
+            Assert.That(string.Join(" ", enemyBattle.Hints.Take(3)), Does.Not.Contain("public String getElemento()"),
+                "As três primeiras dicas orientam sem mostrar o exemplo.");
+            Assert.That(enemyBattle.Hints[3], Does.StartWith("Exemplo parcial:")
+                .And.Contain("public String getElemento()")
+                .And.Not.Contain("public class Inimigo"), "A quarta dica mostra apenas uma parte da solução.");
         }
 
         [Test]

@@ -82,10 +82,9 @@ namespace PrograMago.Language
                 attributes.Add(name.Lexeme);
                 if (index >= tokens.Count || tokens[index].Kind != TokenKind.Semicolon)
                 {
-                    return FailureAt(
-                        tokens,
-                        index,
+                    return Failure(
                         "SYN003",
+                        name,
                         $"Finalize o atributo {name.Lexeme} com ponto e vírgula.");
                 }
 

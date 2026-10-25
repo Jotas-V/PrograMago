@@ -29,21 +29,35 @@ namespace PrograMago.Language
                 throw new ArgumentNullException(nameof(exercise));
             }
 
-            if (tokens.Count != ExpectedKinds.Length)
+            string[] expectedMessages =
             {
-                return FailureAt(tokens, "SYN001", "A declaração deve conter somente a classe vazia.");
-            }
-
+                "Comece a classe com 'public'.",
+                "Falta 'class' depois de 'public'.",
+                "Informe o nome da classe depois de 'class'.",
+                "Falta '{' para abrir a classe.",
+                "Falta '}' para fechar a classe."
+            };
             for (int index = 0; index < ExpectedKinds.Length; index++)
             {
-                if (tokens[index].Kind != ExpectedKinds[index])
+                if (index >= tokens.Count || tokens[index].Kind != ExpectedKinds[index])
                 {
+                    SourcePosition position = index < tokens.Count ? tokens[index].Position
+                        : tokens.Count == 0 ? new SourcePosition(0, 1, 1)
+                        : new SourcePosition(tokens[tokens.Count - 1].Position.Offset + tokens[tokens.Count - 1].Lexeme.Length,
+                            tokens[tokens.Count - 1].Position.Line,
+                            tokens[tokens.Count - 1].Position.Column + tokens[tokens.Count - 1].Lexeme.Length);
                     return ClassDeclarationValidationResult.Failure(new Diagnostic(
                         "SYN001",
-                        tokens[index].Position,
-                        "Estrutura esperada: public class Nome {}."));
+                        position,
+                        index == 4 && index < tokens.Count
+                            ? "Nesta fase, deixe o corpo da classe vazio." : expectedMessages[index]));
                 }
             }
+
+            if (tokens.Count > ExpectedKinds.Length)
+                return ClassDeclarationValidationResult.Failure(new Diagnostic(
+                    "SYN001", tokens[ExpectedKinds.Length].Position,
+                    "Remova o conteúdo após a classe nesta fase."));
 
             Token className = tokens[2];
             if (!string.Equals(className.Lexeme, exercise.ExpectedClassName, StringComparison.Ordinal))
@@ -58,15 +72,5 @@ namespace PrograMago.Language
                 new ValidatedClassDeclaration(className.Lexeme));
         }
 
-        private static ClassDeclarationValidationResult FailureAt(
-            IReadOnlyList<Token> tokens,
-            string code,
-            string detail)
-        {
-            SourcePosition position = tokens.Count == 0
-                ? new SourcePosition(0, 1, 1)
-                : tokens[tokens.Count - 1].Position;
-            return ClassDeclarationValidationResult.Failure(new Diagnostic(code, position, detail));
-        }
     }
 }

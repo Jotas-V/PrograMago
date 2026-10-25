@@ -1050,8 +1050,8 @@ namespace PrograMago.Tests.Integration
             battleButton.onClick.Invoke();
             yield return null;
 
-            Assert.That(feedbackText.text, Does.Contain("LEX001"));
-            Assert.That(feedbackText.text, Does.Contain("bloco 2, linha 2, coluna 1"));
+            Assert.That(feedbackText.text, Does.Contain("Inimigo · linha 2:"));
+            Assert.That(feedbackText.text, Does.Contain("'#'").And.Not.Contain("LEX001"));
             Assert.That(codeInput.text, Is.EqualTo("\n#"));
             Assert.That(victoryOverlay.activeSelf, Is.False);
             FindSceneComponent<Button>("CodeBlockButton1").onClick.Invoke();
@@ -1116,7 +1116,7 @@ namespace PrograMago.Tests.Integration
             battleButton.onClick.Invoke();
             yield return null;
 
-            Assert.That(feedbackText.text, Does.Contain("CLASS001"));
+            Assert.That(feedbackText.text, Does.Contain("'Bruxo'").And.Contain("Use 'Mago'.").And.Not.Contain("CLASS001"));
             Assert.That(hintText.text, Does.StartWith("DICA"));
             Assert.That(hintText.text, Does.Contain("modelo"));
             Assert.That(codeInput.interactable, Is.True);
@@ -1576,7 +1576,7 @@ namespace PrograMago.Tests.Integration
             battleButton.onClick.Invoke();
             yield return null;
             Assert.That(victoryOverlay.activeSelf, Is.False);
-            Assert.That(feedbackText.text, Does.Contain("INHERIT001"));
+            Assert.That(feedbackText.text, Does.Contain("classe base").And.Contain("Mago").And.Not.Contain("INHERIT001"));
             string inherited = baseCode + " public class Piromante extends Mago {}";
             codeInput.text = inherited;
             battleButton.onClick.Invoke();
@@ -1706,7 +1706,7 @@ namespace PrograMago.Tests.Integration
             battleButton.onClick.Invoke();
             yield return null;
 
-            Assert.That(feedbackText.text, Does.Contain("CLASS001"));
+            Assert.That(feedbackText.text, Does.Contain("'Bruxo'").And.Contain("Use 'Mago'.").And.Not.Contain("CLASS001"));
             AssertWizardAtSpawn(active: true);
             Assert.That(codeInput.text, Is.EqualTo("public class Bruxo {}"));
         }
@@ -1717,7 +1717,7 @@ namespace PrograMago.Tests.Integration
             codeInput.text = "public class Bruxo {}";
             battleButton.onClick.Invoke();
             yield return null;
-            Assert.That(feedbackText.text, Does.Contain("CLASS001"));
+            Assert.That(feedbackText.text, Does.Contain("'Bruxo'").And.Contain("Use 'Mago'.").And.Not.Contain("CLASS001"));
 
             codeInput.text = "public class Mago {";
             yield return null;

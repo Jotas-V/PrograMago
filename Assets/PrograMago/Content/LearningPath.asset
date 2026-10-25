@@ -43,12 +43,12 @@ MonoBehaviour:
       M mai\xFAsculo.\n2. Abra e feche seu corpo com chaves; deixe-o vazio.\n3. Clique
       em <b>Validar c\xF3digo</b>."
     hints:
-    - "Voc\xEA est\xE1 criando um modelo. Qual palavra do exemplo indica a declara\xE7\xE3o
-      de uma classe?"
-    - "Antes do nome, indique acesso p\xFAblico e declara\xE7\xE3o de classe."
-    - Confira o nome Mago e as chaves que delimitam o corpo.
-    - "Revise: acesso p\xFAblico, palavra de declara\xE7\xE3o, nome correto e corpo
-      vazio."
+    - "Uma classe \xE9 o modelo dos objetos. Comece declarando o modelo chamado Mago."
+    - Escreva no bloco Mago. Nesta fase, o corpo da classe deve ficar vazio.
+    - "Use public antes de class, respeite a letra mai\xFAscula de Mago e abra e
+      feche as chaves."
+    - "Exemplo parcial: public class Mago \u2014 complete a declara\xE7\xE3o com
+      as chaves do corpo vazio."
     criterion: 0
     completionMode: 1
     victoryTitle: Classe Mago declarada!
@@ -83,11 +83,13 @@ MonoBehaviour:
       Declare cada atributo uma \xFAnica vez e preserve a classe.\n4. Clique em <b>Validar
       c\xF3digo</b>."
     hints:
-    - "Quais informa\xE7\xF5es o Mago precisa guardar? Cada uma precisa de uma declara\xE7\xE3o
-      pr\xF3pria."
-    - Escreva os atributos dentro das chaves de Mago, sem abrir outra classe.
-    - "Confira acesso, tipo, nome e ponto e v\xEDrgula em cada declara\xE7\xE3o."
-    - "Conte cinco atributos. Confira os nomes, mai\xFAsculas e aus\xEAncia de repeti\xE7\xF5es."
+    - "Os atributos guardam o estado do Mago. private protege esses dados e int guarda
+      n\xFAmeros inteiros."
+    - Declare os cinco atributos dentro das chaves de Mago, sem criar outra classe.
+    - "Use vida, dano, alcance, iniciativa e velocidadeAtaque. Cada declara\xE7\xE3o
+      precisa de private, int e ; ao final."
+    - 'Exemplo parcial: private int vida; Use a mesma estrutura para os outros quatro
+      atributos.'
     criterion: 1
     completionMode: 1
     victoryTitle: Estado protegido!
@@ -126,14 +128,14 @@ MonoBehaviour:
       de Mago com cinco argumentos.\n4. Respeite os limites e a soma de 25; clique
       em <b>Validar c\xF3digo</b>."
     hints:
-    - "Criar o modelo e criar um objeto s\xE3o a\xE7\xF5es diferentes. Voc\xEA precisa
-      das duas nesta fase."
-    - "O construtor pertence \xE0 classe. A inst\xE2ncia fica depois da chave que
-      fecha a classe no editor do jogo."
-    - "Confira se todos os par\xE2metros chegam aos atributos; usar this distingue
-      o campo do valor recebido."
-    - "Confira nome do construtor, cinco par\xE2metros, cinco atribui\xE7\xF5es,
-      ordem dos argumentos e or\xE7amento."
+    - O construtor recebe os valores iniciais; new cria um objeto passando esses
+      valores como argumentos.
+    - "Declare o construtor dentro de Mago. Crie a inst\xE2ncia depois da chave que
+      fecha a classe."
+    - "O construtor se chama Mago e n\xE3o tem tipo de retorno. Receba os cinco inteiros
+      e atribua cada par\xE2metro ao atributo com this."
+    - "Exemplo parcial, dentro do construtor: this.vida = vida; Complete os outros
+      atributos e crie a inst\xE2ncia fora da classe."
     criterion: 2
     completionMode: 1
     victoryTitle: O Mago ganhou vida!
@@ -176,14 +178,13 @@ MonoBehaviour:
       As chamadas em Ajustes ser\xE3o aplicadas antes da batalha. Se apagar esse
       bloco, voltam os valores do construtor."
     hints:
-    - "Se o campo \xE9 privado, pense em qual classe pode alterar diretamente seu
-      valor."
-    - "Os m\xE9todos ficam dentro de Mago, mas fora do corpo do construtor. As chamadas
-      ficam em Ajustes."
-    - Diferencie o valor recebido do atributo atualizado. Cada setter deve alterar
-      o campo correspondente ao seu nome.
-    - "Confira os cinco nomes, acesso p\xFAblico, um par\xE2metro inteiro por m\xE9todo,
-      atribui\xE7\xE3o e aus\xEAncia de retorno."
+    - "Um setter permite alterar um atributo privado por meio de um m\xE9todo p\xFAblico
+      da pr\xF3pria classe."
+    - Escreva os setters dentro de Mago, depois do construtor e fora das chaves dele.
+    - "Crie setVida, setDano, setAlcance, setIniciativa e setVelocidadeAtaque. Cada
+      um recebe um int, retorna void e altera seu pr\xF3prio atributo."
+    - 'Exemplo parcial: public void setVida(int valor) { this.vida = valor; } Crie
+      os outros setters trocando o nome e o atributo alterado.'
     criterion: 8
     completionMode: 1
     victoryTitle: "Atributos ajust\xE1veis!"
@@ -225,14 +226,15 @@ MonoBehaviour:
       o inimigo chamado <b>Boneco de Treinamento</b>, com vida <b>10</b> e elemento
       <b>neutro</b>.\n6. Clique em <b>Batalhar</b> e derrote o Boneco."
     hints:
-    - "Inimigo \xE9 outro modelo. Seus dados e comportamentos pertencem a ele, n\xE3o
-      \xE0 classe Mago."
-    - "Atributos, construtor e getter ficam dentro de Inimigo. A cria\xE7\xE3o da
-      inst\xE2ncia fica fora da classe."
-    - Uma consulta precisa devolver um resultado. Confira o tipo do getter e o atributo
-      que ele retorna.
-    - "Confira os tr\xEAs campos, as atribui\xE7\xF5es do construtor, o getter e
-      os dados exatos do Boneco. Preserve o Mago e seu or\xE7amento."
+    - "Inimigo \xE9 outro modelo: seus atributos e m\xE9todos pertencem a ele. Um
+      getter devolve um dado sem alter\xE1-lo."
+    - "No bloco Inimigo, coloque atributos, construtor e getter dentro da classe.
+      Crie a inst\xE2ncia fora dela."
+    - "Declare nome e elemento como String e vida como int, todos private. O construtor
+      recebe os tr\xEAs dados; getElemento devolve elemento. Confira os valores pedidos
+      para o Boneco."
+    - "Exemplo parcial: public String getElemento() { return elemento; } Complete
+      os atributos, o construtor e a inst\xE2ncia do Inimigo."
     criterion: 3
     completionMode: 0
     victoryTitle: "Advers\xE1rio derrotado!"
@@ -270,14 +272,14 @@ MonoBehaviour:
       o m\xE9todo usando a inst\xE2ncia do Boneco como argumento.\n3. Preserve o
       c\xF3digo anterior e clique em <b>Batalhar</b>."
     hints:
-    - "Ensinar uma a\xE7\xE3o ao objeto e pedir que ele execute a a\xE7\xE3o s\xE3o
-      passos diferentes."
-    - "Declare o m\xE9todo dentro de Mago; escreva a chamada fora das classes usando
-      os objetos j\xE1 criados."
-    - "Na chamada, use o nome da inst\xE2ncia do inimigo. O nome do par\xE2metro
-      existe somente dentro do m\xE9todo."
-    - "Confira acesso, aus\xEAncia de retorno, nome da magia, tipo do par\xE2metro,
-      corpo vazio e chamada com o objeto correto."
+    - "Declarar um m\xE9todo ensina uma a\xE7\xE3o ao objeto. Chamar esse m\xE9todo
+      pede que ele execute a a\xE7\xE3o."
+    - "Declare lancarMagia dentro de Mago. Escreva a chamada fora das classes, usando
+      as inst\xE2ncias criadas."
+    - "O m\xE9todo \xE9 public void e recebe Inimigo alvo. Nesta fase, deixe o corpo
+      vazio; na chamada, passe o nome da inst\xE2ncia do inimigo."
+    - "Exemplo parcial: public void lancarMagia(Inimigo alvo) { } Falta chamar esse
+      m\xE9todo pela inst\xE2ncia do Mago, passando seu inimigo."
     criterion: 4
     completionMode: 0
     victoryTitle: A primeira magia funcionou!
@@ -315,13 +317,14 @@ MonoBehaviour:
       vazio nesta fase.\n3. Preserve Mago, o Boneco e a chamada da magia.\n4. Clique
       em <b>Batalhar</b>."
     hints:
-    - "Piromante \xE9 um tipo de Mago. Qual rela\xE7\xE3o entre classes expressa
-      essa especializa\xE7\xE3o?"
-    - "A nova classe fica fora das chaves de Mago, no mesmo bloco de c\xF3digo."
-    - "Na rela\xE7\xE3o de heran\xE7a, primeiro vem o nome da especializa\xE7\xE3o;
-      depois da palavra de rela\xE7\xE3o vem a base."
-    - "Confira nome, acesso p\xFAblico, rela\xE7\xE3o com Mago, corpo vazio e preserva\xE7\xE3o
-      dos objetos anteriores."
+    - "A heran\xE7a expressa que Piromante \xE9 um tipo de Mago e pode aproveitar
+      suas caracter\xEDsticas."
+    - "Declare Piromante no bloco Mago, depois da chave que fecha Mago. Preserve
+      o c\xF3digo j\xE1 criado."
+    - Use extends entre o nome Piromante e o nome da classe base Mago. Nesta fase,
+      deixe a nova classe vazia.
+    - "Exemplo parcial: public class Piromante extends Mago \u2014 complete com as
+      chaves do corpo vazio, fora da classe Mago."
     criterion: 5
     completionMode: 0
     victoryTitle: "Piromante \xE9 um Mago!"
@@ -359,14 +362,14 @@ MonoBehaviour:
       substitua o Boneco por <b>Golem de Gelo</b>, vida <b>12</b>, elemento <b>gelo</b>.\n4.
       Atualize a chamada da magia para usar essa inst\xE2ncia e clique em <b>Batalhar</b>."
     hints:
-    - "Voc\xEA vai especializar um m\xE9todo existente, n\xE3o criar outra a\xE7\xE3o
-      com nome diferente."
-    - "O novo m\xE9todo pertence a Piromante, dentro de suas chaves. A troca do objeto
-      inimigo fica fora de Inimigo."
-    - "Confira a assinatura herdada. A chamada via super deve encaminhar o mesmo
-      par\xE2metro recebido."
-    - "Confira anota\xE7\xE3o, assinatura, chamada herdada, dados do Golem e refer\xEAncia
-      ao novo inimigo na chamada externa."
+    - "Sobrescrever um m\xE9todo permite que Piromante especialize uma a\xE7\xE3o
+      herdada. super acessa a implementa\xE7\xE3o de Mago."
+    - "Escreva o m\xE9todo dentro de Piromante. Confira no bloco Inimigo os dados
+      pedidos para o Golem."
+    - "Use @Override e a mesma assinatura de lancarMagia. Encaminhe o par\xE2metro
+      alvo para super e use a inst\xE2ncia de Piromante na chamada."
+    - "Exemplo parcial, dentro do m\xE9todo sobrescrito: super.lancarMagia(alvo);
+      Complete a anota\xE7\xE3o, a assinatura e a chamada com os objetos pedidos."
     criterion: 6
     completionMode: 0
     victoryTitle: Magia especializada!
@@ -417,13 +420,15 @@ MonoBehaviour:
       chamando a magia pela refer\xEAncia escolhida, depois da decis\xE3o.\n6. Clique
       em <b>Batalhar</b> e ven\xE7a todos os alvos."
     hints:
-    - "A refer\xEAncia tem um tipo comum; o objeto apontado pode ser uma das especializa\xE7\xF5es."
-    - "Prepare as subclasses no bloco Mago. A escolha por elemento e a chamada final
-      ficam em Estrat\xE9gia; alvo \xE9 fornecido pelo motor."
-    - "Consulte o getter, compare o texto e use as correspond\xEAncias explicadas.
-      Confira os construtores e o encaminhamento \xE0 base."
-    - "Revise as tr\xEAs formas, a mesma distribui\xE7\xE3o de pontos, o caso neutro
-      e a chamada pela refer\xEAncia comum depois da decis\xE3o."
+    - "Uma refer\xEAncia do tipo Mago pode apontar para objetos das suas especializa\xE7\xF5es.
+      A forma escolhida muda a magia usada."
+    - "Prepare as subclasses no bloco Mago. No bloco Estrat\xE9gia, fa\xE7a a escolha
+      pelo elemento e a chamada final."
+    - "Compare alvo.getElemento() com equals: gelo pede Piromante, fogo pede Hidromante
+      e \xE1gua pede Eletromante. Preserve os pontos do Mago e trate o caso neutro
+      no else."
+    - "Exemplo parcial: Mago ativo = mago; Use ativo nas decis\xF5es do if/else e
+      na chamada final da magia contra alvo."
     criterion: 7
     completionMode: 0
     victoryTitle: "Jornada conclu\xEDda!"

@@ -18,6 +18,9 @@ namespace PrograMago.UnityIntegration
     {
         [SerializeField] private TMP_InputField codeInput;
         [SerializeField] private TMP_Text feedbackText;
+        private CodeLineNumbers feedbackLineNumbers;
+        private string errorFeedbackBody;
+        private string errorFeedbackBlock;
         [SerializeField] private LearningPathAsset learningPath;
         [SerializeField] private TMP_Text battleProgressText;
         [SerializeField] private TMP_Text titleText;
@@ -259,6 +262,7 @@ namespace PrograMago.UnityIntegration
 
         private void OnDestroy()
         {
+            if (feedbackLineNumbers != null) feedbackLineNumbers.ErrorLineChanged -= UpdateErrorFeedbackLine;
             ClearCombatPresentation();
             if (presenter == null)
             {
@@ -329,7 +333,9 @@ namespace PrograMago.UnityIntegration
 
         public void ShowError(Diagnostic diagnostic)
         {
+            errorFeedbackBody = null;
             codeInput.GetComponent<CodeLineNumbers>()?.ClearError();
+            feedbackText.richText = false;
             feedbackText.color = new Color32(156, 39, 49, 255);
             if (diagnostic == null)
             {
@@ -338,16 +344,31 @@ namespace PrograMago.UnityIntegration
             }
 
             CodeBlockLocation location = LocateOrderedSource(diagnostic.Position.Offset);
+            string body = CodeErrorFeedback.Describe(diagnostic, SourceCode);
             FocusEditableDefinitionBlock(location.BlockNumber - 1);
             UpdateWorkspaceUi();
-            codeInput.GetComponent<CodeLineNumbers>()?.ShowError(location.Line, location.Column);
+            if (feedbackLineNumbers != null) feedbackLineNumbers.ErrorLineChanged -= UpdateErrorFeedbackLine;
+            feedbackLineNumbers = codeInput.GetComponent<CodeLineNumbers>();
+            errorFeedbackBody = body;
+            errorFeedbackBlock = location.BlockNumber == 1 ? "Mago" : location.BlockNumber == 2 ? "Inimigo" : "Estratégia";
+            if (feedbackLineNumbers != null)
+            {
+                feedbackLineNumbers.ErrorLineChanged += UpdateErrorFeedbackLine;
+                feedbackLineNumbers.ShowError(location.Line, location.Column);
+            }
             FocusTutorialError(diagnostic.Code);
-            feedbackText.text = $"{diagnostic.Code} — bloco {location.BlockNumber}, " +
-                $"linha {location.Line}, coluna {location.Column}: {diagnostic.Detail}";
+            UpdateErrorFeedbackLine(location.Line);
+        }
+
+        private void UpdateErrorFeedbackLine(int line)
+        {
+            if (errorFeedbackBody != null)
+                feedbackText.text = $"{errorFeedbackBlock} · linha {line}: {errorFeedbackBody}";
         }
 
         public void Clear()
         {
+            errorFeedbackBody = null;
             codeInput.GetComponent<CodeLineNumbers>()?.ClearError();
             feedbackText.text = string.Empty;
         }
