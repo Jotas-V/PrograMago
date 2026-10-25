@@ -14,6 +14,10 @@ o tema visual nem reconstrói esses controles.
 - `GrimoireScene` e `MenuScene`: textos já usam Pixel Code nos próprios objetos.
 - `ArenaEditorPreview`: prévia EditorOnly do mago e do boneco, com arte real.
   Ela não representa o progresso do jogador e é escondida ao dar Play.
+- `VictoryOverlay` e `CombatDefeatOverlay`: entrada configurada pelo componente
+  `ModalEntrance`, com referência ao cartão já salvo. Ajuste duração, escala
+  inicial e acomodação no Inspector; a escala afeta apenas o cartão. O fundo
+  continua cobrindo a tela e os botões recebem interação após a entrada.
 
 Textos da fase, código, mensagens de erro, realce do tutorial, combate e
 animações continuam dinâmicos. A numeração do código acompanha o conteúdo.

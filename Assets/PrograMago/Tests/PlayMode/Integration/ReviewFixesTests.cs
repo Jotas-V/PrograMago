@@ -42,6 +42,70 @@ namespace PrograMago.Tests.Integration
             return Rect.MinMaxRect(corners.Min(c=>c.x),corners.Min(c=>c.y),corners.Max(c=>c.x),corners.Max(c=>c.y));
         }
 
+        private GameObject Modal(string name) => Object.FindObjectsByType<Transform>(
+            FindObjectsInactive.Include,FindObjectsSortMode.None).Single(item=>item.name==name && item.gameObject.scene==game.gameObject.scene).gameObject;
+
+        [UnityTest] public IEnumerator ModalEntrance_BlocksClicksAndCompletesWithTimePaused()
+        {
+            float scale = Time.timeScale;
+            try {
+                Time.timeScale = 0;
+                foreach (string name in new[] { "VictoryOverlay", "CombatDefeatOverlay" }) {
+                    var root = Modal(name);
+                    var card = root.transform.Find(name=="VictoryOverlay" ? "VictoryCard" : "CombatDefeatCard");
+                    Vector3 original = card.localScale;
+                    root.SetActive(true);
+                    var group = root.GetComponent<CanvasGroup>();
+                    Assert.That(group,Is.Not.Null,"O modal deve estar preparado na cena.");
+                    Assert.That(group.alpha,Is.LessThan(.1f));
+                    Assert.That(group.interactable,Is.False);
+                    Assert.That(group.blocksRaycasts,Is.True);
+                    Assert.That(card.localScale.x,Is.LessThan(original.x));
+                    // Graphic.depth is assigned by the first render, before the next pointer event.
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                    var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) {
+                        position = new Vector2(Screen.width*.05f,Screen.height*.5f)
+                    };
+                    var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+                    UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointer,hits);
+                    Assert.That(hits.Count,Is.GreaterThan(0));
+                    Assert.That(hits[0].gameObject.transform.IsChildOf(root.transform),Is.True,name+" deve impedir cliques; atingido: "+hits[0].gameObject.name+"; depth="+root.GetComponent<UnityEngine.UI.Image>().depth+"; cull="+root.GetComponent<CanvasRenderer>().cull);
+                    yield return new WaitForSecondsRealtime(.35f);
+                    Assert.That(group.alpha,Is.EqualTo(1).Within(.001f));
+                    Assert.That(group.interactable,Is.True);
+                    Assert.That(Vector3.Distance(card.localScale,original),Is.LessThan(.001f));
+                    root.SetActive(false);
+                }
+            } finally { Time.timeScale = scale; }
+        }
+
+        [UnityTest] public IEnumerator ModalEntrance_ReopenResetsAndVictoryUpdatesDoNotRestartIt()
+        {
+            var root = Modal("VictoryOverlay");
+            var card = root.transform.Find("VictoryCard");
+            Vector3 original = card.localScale;
+            var content = new BattleVictoryContent("Vitória","Conquista","Revisão");
+            game.ShowVictory(content,false,false);
+            var group = root.GetComponent<CanvasGroup>();
+            Assert.That(group,Is.Not.Null);
+            yield return new WaitForSecondsRealtime(.35f);
+            game.ShowVictory(content,false,false);
+            Assert.That(group.alpha,Is.EqualTo(1).Within(.001f));
+            Assert.That(group.interactable,Is.True);
+            game.HideVictory();
+            for(int i=0;i<2;i++) {
+                game.ShowVictory(content,false,false);
+                Assert.That(card.localScale.x/original.x,Is.InRange(.90f,.99f));
+                game.HideVictory();
+                Assert.That(Vector3.Distance(card.localScale,original),Is.LessThan(.001f));
+                Assert.That(group.alpha,Is.EqualTo(1));
+            }
+            game.ShowVictory(content,false,false);
+            yield return new WaitForSecondsRealtime(.35f);
+            Assert.That(Vector3.Distance(card.localScale,original),Is.LessThan(.001f));
+        }
+
         [UnityTest] public IEnumerator PixelLayout_CodeTabsFitAtReadableSizeWithPadding()
         {
             yield return null;

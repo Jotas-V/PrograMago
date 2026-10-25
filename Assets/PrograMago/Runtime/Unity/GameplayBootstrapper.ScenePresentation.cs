@@ -76,6 +76,8 @@ namespace PrograMago.UnityIntegration
             // The book deliberately overrides the generic button theme with a transparent hit area.
             PrepareGrimoirePresentation();
             EnsureDefeatModal();
+            PrepareModalEntrance(victoryOverlay,"VictoryCard");
+            PrepareModalEntrance(combatDefeatOverlay,"CombatDefeatCard");
             EnsureArenaAtmosphere();
             RestoreTimelineOrder(null);
             DisableLegacyTimelineControls();
@@ -100,6 +102,13 @@ namespace PrograMago.UnityIntegration
         }
 
         public void SetEditorPreview(GameObject root) { editorPreviewRoot = root; }
+
+        private static void PrepareModalEntrance(GameObject root, string cardName)
+        {
+            var entrance = root.GetComponent<ModalEntrance>();
+            if (entrance == null) entrance = root.AddComponent<ModalEntrance>();
+            entrance.Prepare(root.transform.Find(cardName) as RectTransform);
+        }
 
         public void RefreshEditorArena(GameObject wizard, GameObject enemy)
         {

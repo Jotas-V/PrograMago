@@ -978,10 +978,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2088950737}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 230, y: -588}
+  m_SizeDelta: {x: 402, y: 128}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &56841089
 MonoBehaviour:
@@ -2907,6 +2907,8 @@ GameObject:
   - component: {fileID: 253530985}
   - component: {fileID: 253530987}
   - component: {fileID: 253530986}
+  - component: {fileID: 253530989}
+  - component: {fileID: 253530988}
   m_Layer: 5
   m_Name: VictoryOverlay
   m_TagString: Untagged
@@ -2972,6 +2974,34 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 253530984}
   m_CullTransparentMesh: 1
+--- !u!114 &253530988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253530984}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbdf8e697144a6c4d9d2e4893490c5c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PrograMago.Unity::PrograMago.UnityIntegration.ModalEntrance
+  card: {fileID: 259218383}
+  duration: 0.22
+  initialScale: 0.94
+  settleScale: 1.012
+--- !u!225 &253530989
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253530984}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &259218382
 GameObject:
   m_ObjectHideFlags: 0
@@ -3334,7 +3364,7 @@ MonoBehaviour:
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 0}
+  m_TargetGraphic: {fileID: 270336643}
   m_TextViewport: {fileID: 2058033759}
   m_TextComponent: {fileID: 231838483}
   m_Placeholder: {fileID: 1914230841}
@@ -5844,10 +5874,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2088950737}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 230, y: -12}
+  m_SizeDelta: {x: 402, y: 30}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &530741975
 CanvasRenderer:
@@ -11986,10 +12016,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2088950737}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 230, y: -97.96}
+  m_SizeDelta: {x: 402, y: 143.79}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1201785056
 MonoBehaviour:
@@ -12533,10 +12563,10 @@ RectTransform:
   - {fileID: 1925700212}
   m_Father: {fileID: 2088950737}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 230, y: -414.875}
+  m_SizeDelta: {x: 402, y: 322.25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1232916415
 MonoBehaviour:
@@ -19074,10 +19104,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2088950737}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 230, y: -54}
+  m_SizeDelta: {x: 402, y: 31.96}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &1946873845
 MonoBehaviour:
@@ -20940,6 +20970,8 @@ GameObject:
   - component: {fileID: 2091751405}
   - component: {fileID: 2091751404}
   - component: {fileID: 2091751403}
+  - component: {fileID: 2091751407}
+  - component: {fileID: 2091751406}
   m_Layer: 0
   m_Name: CombatDefeatOverlay
   m_TagString: Untagged
@@ -21006,6 +21038,34 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &2091751406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2091751402}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbdf8e697144a6c4d9d2e4893490c5c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PrograMago.Unity::PrograMago.UnityIntegration.ModalEntrance
+  card: {fileID: 2057861836}
+  duration: 0.22
+  initialScale: 0.94
+  settleScale: 1.012
+--- !u!225 &2091751407
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2091751402}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2109003474
 GameObject:
   m_ObjectHideFlags: 0
