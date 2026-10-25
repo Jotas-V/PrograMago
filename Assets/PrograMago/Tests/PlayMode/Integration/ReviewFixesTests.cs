@@ -36,6 +36,164 @@ namespace PrograMago.Tests.Integration
         private void Load(string key, string text) => Editor.GetType().GetMethod("LoadDocument").Invoke(Editor, new object[]{key,text});
         private bool Undo() => (bool)Editor.GetType().GetMethod("Undo").Invoke(Editor, null);
 
+        private static Rect WorldRect(RectTransform rect)
+        {
+            var corners = new Vector3[4]; rect.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners.Min(c=>c.x),corners.Min(c=>c.y),corners.Max(c=>c.x),corners.Max(c=>c.y));
+        }
+
+        [UnityTest] public IEnumerator PixelLayout_CodeTabsFitAtReadableSizeWithPadding()
+        {
+            yield return null;
+            for(int i=1;i<=3;i++) {
+                var button=GameObject.Find("CodeBlockButton"+i).GetComponent<RectTransform>();
+                var label=button.GetComponentInChildren<TMP_Text>();
+                label.enableAutoSizing=false; label.fontSize=16; label.ForceMeshUpdate();
+                Assert.That(label.rectTransform.rect.width-label.GetPreferredValues(label.text).x,
+                    Is.GreaterThanOrEqualTo(16),label.text+" precisa de margem sem encolher a fonte.");
+                if(i<3) Assert.That(WorldRect(button).xMax,Is.LessThan(WorldRect(GameObject.Find("CodeBlockButton"+(i+1)).GetComponent<RectTransform>()).xMin));
+            }
+        }
+
+        [UnityTest] public IEnumerator PixelLayout_SidebarSeparatesTaskBookAndErrorsAcrossAllLessons()
+        {
+            var path=((LearningPathAsset)typeof(GameplayBootstrapper).GetField("learningPath",Private).GetValue(game)).ToDomain();
+            var task=(TMP_Text)typeof(GameplayBootstrapper).GetField("objectiveText",Private).GetValue(game);
+            var feedback=GameObject.Find("FeedbackText").GetComponent<TMP_Text>();
+            var book=GameObject.Find("OpenGrimoireButton").GetComponent<RectTransform>();
+            for(int i=0;i<path.Battles.Count;i++) {
+                game.ShowBattle(path.Battles[i],i+1,path.Battles.Count);
+                feedback.text="Mago · linha 6: Texto inesperado 'aaa' após ';'. Remova-o ou complete a declaração.";
+                yield return null; yield return null;
+                task.ForceMeshUpdate(); feedback.ForceMeshUpdate();
+                Assert.That(task.preferredHeight,Is.LessThanOrEqualTo(task.rectTransform.rect.height+3),"Tarefa da fase "+(i+1));
+                Assert.That(WorldRect(book).yMax,Is.LessThan(WorldRect(task.rectTransform).yMin),"Livro invade a tarefa na fase "+(i+1));
+                Assert.That(WorldRect(book).yMin,Is.GreaterThan(WorldRect(feedback.rectTransform).yMax),"Livro invade o erro na fase "+(i+1));
+                Assert.That(feedback.preferredHeight,Is.LessThanOrEqualTo(feedback.rectTransform.rect.height+3));
+            }
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(WorldRect(book.Find("GrimoireBookIcon").GetComponent<RectTransform>()).yMin,
+                Is.GreaterThan(WorldRect(feedback.rectTransform).yMax),"Animação não pode voltar à posição antiga.");
+        }
+
+        [UnityTest] public IEnumerator PixelLayout_MapTitlesFitAndHaveGapBelowStatus()
+        {
+            Assert.That(game.ToggleLevelMap(),Is.True);
+            for(int i=0;i<240 && game.LevelMap==null;i++) yield return null;
+            yield return null;
+            for(int i=1;i<=9;i++) {
+                var plate=GameObject.Find("PhaseTitle"+i).GetComponent<RectTransform>();
+                var label=plate.GetComponentInChildren<TMP_Text>(); label.ForceMeshUpdate(true);
+                Assert.That(label.GetPreferredValues(label.text,label.rectTransform.rect.width,999).y,
+                    Is.LessThanOrEqualTo(label.rectTransform.rect.height+3),"Título da fase "+i);
+                var status=GameObject.Find("PhaseStatus"+i).GetComponent<RectTransform>();
+                Assert.That(plate.anchoredPosition.y+plate.rect.height*.5f,
+                    Is.LessThanOrEqualTo(status.anchoredPosition.y-status.rect.height*.5f-4));
+            }
+            game.LevelMap.RequestClose();
+            for(int i=0;i<240 && game.IsMapActive;i++) yield return null;
+        }
+
+        private Component Introduction()
+        {
+            Type type = typeof(GameplayBootstrapper).Assembly.GetType("PrograMago.UnityIntegration.GameIntroduction");
+            Assert.That(type, Is.Not.Null, "O tutorial inicial deve existir.");
+            var view = Object.FindObjectsByType(type, FindObjectsInactive.Include, FindObjectsSortMode.None).Single();
+            return (Component)view;
+        }
+        private T IntroValue<T>(string name) => (T)Introduction().GetType().GetProperty(name).GetValue(Introduction());
+        private void IntroCall(string method) => Introduction().GetType().GetMethod(method).Invoke(Introduction(), null);
+        private IEnumerator IntroReady()
+        {
+            for(int i=0; i<240 && IntroValue<bool>("IsTransitioning"); i++) yield return null;
+            Assert.That(IntroValue<bool>("IsTransitioning"), Is.False);
+        }
+        private void IntroClick() => GameObject.Find("IntroductionClickSurface").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+
+        [UnityTest] public IEnumerator Introduction_ReplayClickCompletesThenAdvancesAndSkipPreservesCode()
+        {
+            game.SourceCode = "public class Mago {";
+            var help = GameObject.Find("IntroductionHelpButton");
+            Assert.That(help, Is.Not.Null);
+            help.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return IntroReady();
+            Assert.That(IntroValue<bool>("IsActive"), Is.True);
+            Assert.That(input.interactable, Is.False);
+            var pointer = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) {
+                position = new Vector2(Screen.width*.4f, Screen.height*.55f)
+            };
+            var hits = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            UnityEngine.EventSystems.EventSystem.current.RaycastAll(pointer,hits);
+            Assert.That(hits.First().gameObject.name, Is.EqualTo("IntroductionClickSurface"));
+            UnityEngine.EventSystems.ExecuteEvents.Execute(hits.First().gameObject,pointer,
+                UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            Assert.That(IntroValue<int>("StepIndex"), Is.EqualTo(0));
+            Assert.That(GameObject.Find("IntroductionDialogueText").GetComponent<TMP_Text>().maxVisibleCharacters,
+                Is.GreaterThanOrEqualTo(180));
+            IntroClick(); yield return IntroReady();
+            Assert.That(IntroValue<int>("StepIndex"), Is.EqualTo(1));
+            IntroCall("Skip"); yield return IntroReady(); yield return null;
+            Assert.That(IntroValue<bool>("IsActive"), Is.False);
+            Assert.That(input.interactable, Is.True);
+            Assert.That(input.text, Is.EqualTo("public class Mago {"));
+            help.GetComponent<UnityEngine.UI.Button>().onClick.Invoke(); yield return IntroReady();
+            Assert.That(IntroValue<int>("StepIndex"), Is.EqualTo(0));
+            IntroCall("Skip"); yield return IntroReady();
+        }
+
+        [UnityTest] public IEnumerator Introduction_VisitsRealBookHintsAndMapWithoutRevealingHints()
+        {
+            Assert.That(GameObject.Find("IntroductionHelpButton"), Is.Not.Null);
+            GameObject.Find("IntroductionHelpButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return IntroReady();
+            for(int step=0; step<7; step++)
+            {
+                Assert.That(IntroValue<int>("StepIndex"), Is.EqualTo(step));
+                if(step==3 || step==4) {
+                    Assert.That(game.IsGrimoireActive, Is.True);
+                    Assert.That(GameObject.Find("IntroductionClickSurface").GetComponentInParent<Canvas>().enabled, Is.True);
+                    Assert.That(IntroValue<RectTransform>("FocusTarget"), Is.Not.Null);
+                }
+                if(step==5) Assert.That(game.IsGrimoireActive, Is.False);
+                IntroClick(); IntroClick(); yield return IntroReady();
+            }
+            Assert.That(IntroValue<bool>("IsActive"), Is.False);
+            var saved = JsonUtility.FromJson<PhaseOneSaveData>(File.ReadAllText(savePath));
+            Assert.That(saved.revealedHintCounts.All(count => count==0), Is.True);
+            Assert.That(saved.attemptCounts.All(count => count==0), Is.True);
+        }
+
+        [UnityTest] public IEnumerator Introduction_NewJourneySurvivesMapAndCompletionIsRemembered()
+        {
+            SceneManager.LoadScene("MenuScene"); yield return null; yield return null;
+            var menu = Object.FindFirstObjectByType<MainMenuView>();
+            menu.RequestNewJourney(); menu.ConfirmNewJourney();
+            for(int i=0;i<240 && Object.FindFirstObjectByType<LevelMapView>()==null;i++) yield return null;
+            var map = Object.FindFirstObjectByType<LevelMapView>(); Assert.That(map, Is.Not.Null);
+            yield return null;
+            Assert.That(map.SelectPhase(0), Is.True); map.AdvanceTravel(30);
+            for(int i=0;i<240 && SceneManager.GetActiveScene().name!="MainScene";i++) yield return null;
+            yield return null; yield return null;
+            game = Object.FindFirstObjectByType<GameplayBootstrapper>();
+            Assert.That(IntroValue<bool>("IsActive"), Is.True);
+            IntroCall("Skip"); yield return IntroReady();
+            SceneManager.LoadScene("MainScene"); yield return null; yield return null;
+            game = Object.FindFirstObjectByType<GameplayBootstrapper>();
+            Assert.That(IntroValue<bool>("IsActive"), Is.False);
+        }
+
+        [UnityTest] public IEnumerator Introduction_SkipDuringBookOpeningClosesBookAndRestoresInput()
+        {
+            Assert.That(GameObject.Find("IntroductionHelpButton"), Is.Not.Null);
+            GameObject.Find("IntroductionHelpButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return IntroReady();
+            for(int step=0;step<3;step++) { IntroClick(); IntroClick(); if(step<2) yield return IntroReady(); }
+            Assert.That(IntroValue<int>("StepIndex"), Is.EqualTo(3));
+            IntroCall("Skip"); yield return IntroReady();
+            Assert.That(IntroValue<bool>("IsActive"), Is.False);
+            Assert.That(game.IsGrimoireActive, Is.False);
+            Assert.That(input.interactable, Is.True);
+        }
+
         [UnitySetUp] public IEnumerator SetUp()
         {
             savePath = Path.Combine(Application.persistentDataPath, "programago-phase1.json");

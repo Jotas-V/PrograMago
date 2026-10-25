@@ -26,7 +26,7 @@ namespace PrograMago.Editor
             var original = SceneManager.GetActiveScene();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             SceneManager.SetActiveScene(scene);
-            font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/PrograMago/Resources/Fonts/PixelCode SDF.asset");
             var camera = new GameObject("GrimoireCamera", typeof(Camera)).GetComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = new Color32(18, 28, 30, 255);
             camera.cullingMask = 0;

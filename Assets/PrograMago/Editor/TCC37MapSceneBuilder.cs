@@ -47,7 +47,7 @@ namespace PrograMago.Editor
             var background = Rect("ForestBackground", world.transform, Vector2.zero, new Vector2(3600, 1200));
             var backgroundImage = background.gameObject.AddComponent<UnityEngine.UI.Image>();
             backgroundImage.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(imagePath); backgroundImage.raycastTarget = false;
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/PrograMago/Resources/Fonts/PixelCode SDF.asset");
             var points = LevelMapView.PhasePositions;
             for (int i = 0; i < points.Length - 1; i++) {
                 Vector2 direction = points[i + 1] - points[i];

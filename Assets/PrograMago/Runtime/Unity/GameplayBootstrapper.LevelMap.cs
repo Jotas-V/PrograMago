@@ -64,7 +64,8 @@ namespace PrograMago.UnityIntegration
         {
             mapHiddenBehaviours.Clear();
             foreach (var root in gameObject.scene.GetRootGameObjects()) {
-                foreach (var canvas in root.GetComponentsInChildren<Canvas>(true)) DisableForMap(canvas);
+                foreach (var canvas in root.GetComponentsInChildren<Canvas>(true))
+                    if (canvas.GetComponent<GameIntroduction>() == null) DisableForMap(canvas);
                 foreach (var camera in root.GetComponentsInChildren<Camera>(true)) DisableForMap(camera);
                 foreach (var events in root.GetComponentsInChildren<EventSystem>(true)) DisableForMap(events);
             }

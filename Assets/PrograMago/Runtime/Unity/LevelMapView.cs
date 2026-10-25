@@ -56,6 +56,7 @@ namespace PrograMago.UnityIntegration
 
         private void Start()
         {
+            LayoutPixelLabels();
             for (int i = 0; i < phaseButtons.Length; i++) {
                 int index = i;
                 phaseButtons[i].onClick.AddListener(() => SelectPhase(index));
@@ -202,6 +203,28 @@ namespace PrograMago.UnityIntegration
             mapCamera.transform.position = position;
         }
 
+        private void LayoutPixelLabels()
+        {
+            for(int i=0;i<phaseButtons.Length;i++) {
+                var node=phaseButtons[i].GetComponent<RectTransform>();
+                var status=phaseStatus[i].transform.parent as RectTransform;
+                if(status != null) {
+                    status.sizeDelta=new Vector2(240,36);
+                    status.anchoredPosition=node.anchoredPosition+new Vector2(0,-78);
+                    phaseStatus[i].enableAutoSizing=true;
+                    phaseStatus[i].fontSizeMin=16; phaseStatus[i].fontSizeMax=18;
+                    phaseStatus[i].margin=new Vector4(6,2,6,2);
+                }
+                var plate=node.parent.Find("PhaseTitle"+(i+1)) as RectTransform;
+                if(plate == null) continue;
+                plate.sizeDelta=new Vector2(340,82);
+                plate.anchoredPosition=node.anchoredPosition+new Vector2(0,-145);
+                var label=plate.GetComponentInChildren<TMP_Text>();
+                label.enableAutoSizing=true; label.fontSizeMin=18; label.fontSizeMax=20;
+                label.margin=new Vector4(10,5,10,5);
+            }
+        }
+
         private void RefreshState()
         {
             int completed = 0;
@@ -249,6 +272,7 @@ namespace PrograMago.UnityIntegration
             data.approvedMethods = standaloneSave?.approvedMethods;
             data.methodDraft = standaloneSave?.methodDraft;
             data.preparationCode = standaloneSave?.preparationCode;
+            data.introductionPending = standaloneSave?.introductionPending ?? false;
             try { standaloneStore.Save(data); }
             catch (Exception exception) { Debug.LogError("Não foi possível salvar a fase: " + exception.Message); return false; }
             SceneManager.LoadScene("MainScene", LoadSceneMode.Single);

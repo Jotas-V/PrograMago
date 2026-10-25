@@ -76,6 +76,7 @@ namespace PrograMago.UnityIntegration
             try {
                 var progress = new LearningProgress(learningPath.ToDomain());
                 var initial = progress.CapturePhaseOne("", ""); initial.sourceBlocks = new[] { "", "", "" };
+                initial.introductionPending = true;
                 store.Save(initial); OpenMap();
             } catch (Exception) { notice.text = "Não foi possível salvar a nova jornada. Tente novamente."; }
         }

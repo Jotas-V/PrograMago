@@ -9,13 +9,13 @@ namespace PrograMago.UnityIntegration
 {
     public sealed partial class GameplayBootstrapper
     {
-        private const float DefinitionStripWidth = 692f;
-        private const float CombatActionStripStartX = 704f;
-        private const float TimelineContentWidth = 884f;
+        private const float DefinitionStripWidth = 796f;
+        private const float CombatActionStripStartX = 808f;
+        private const float TimelineContentWidth = 992f;
         private const float TimelineHeight = 84f;
         private const float TimelineButtonHeight = 48f;
         private const float TimelineButtonBottom = 8f;
-        private static readonly float[] CodeFileButtonWidths = { 144f, 160f, 184f };
+        private static readonly float[] CodeFileButtonWidths = { 160f, 184f, 216f };
 
         private void EnsureWorkspaceControls()
         {
@@ -23,12 +23,12 @@ namespace PrograMago.UnityIntegration
             LayoutCodeFileButtons();
             EnsureWorkspaceTitles();
             preparationWorkspaceButton = FindOrCreateWorkspaceButton(preparationWorkspaceButton,
-                "PreparationWorkspaceButton", "Ajustes", 536f);
+                "PreparationWorkspaceButton", "Ajustes", 624f);
             approveMethodButton = FindOrCreateWorkspaceButton(approveMethodButton,
                 "ApproveMethodButton", "Aprovar método", 0f);
             if (methodsWorkspaceButton != null)
             {
-                LayoutWorkspaceButton(methodsWorkspaceButton, 536f, 144f);
+                LayoutWorkspaceButton(methodsWorkspaceButton, 624f, 160f);
                 methodsWorkspaceButton.onClick.RemoveAllListeners();
                 methodsWorkspaceButton.gameObject.SetActive(false);
             }
@@ -39,7 +39,7 @@ namespace PrograMago.UnityIntegration
                 approveMethodButton.onClick.RemoveAllListeners();
                 approveMethodButton.gameObject.SetActive(false);
             }
-            LayoutWorkspaceButton(preparationWorkspaceButton, 536f, 144f);
+            LayoutWorkspaceButton(preparationWorkspaceButton, 624f, 160f);
             RefreshCodeBlockButtons();
             UpdateWorkspaceUi();
         }
@@ -54,6 +54,11 @@ namespace PrograMago.UnityIntegration
                 rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.zero;
                 rect.anchoredPosition = new Vector2(x, TimelineButtonBottom);
                 rect.sizeDelta = new Vector2(CodeFileButtonWidths[index], TimelineButtonHeight);
+                TMP_Text label = codeBlockButtons[index].GetComponentInChildren<TMP_Text>();
+                label.rectTransform.anchorMin = new Vector2(.06f,.12f);
+                label.rectTransform.anchorMax = new Vector2(.94f,.88f);
+                label.rectTransform.offsetMin = label.rectTransform.offsetMax = Vector2.zero;
+                label.fontSizeMin = 15; label.fontSizeMax = 16;
                 x += CodeFileButtonWidths[index] + 12f;
             }
         }
@@ -62,8 +67,8 @@ namespace PrograMago.UnityIntegration
         {
             Transform legacyTitle = definitionStrip.Find("DefinitionBlocksTitle");
             if (legacyTitle != null) legacyTitle.gameObject.SetActive(false);
-            LayoutWorkspaceTitle("PhaseCodeGroupTitle", "BLOCOS DE CÓDIGO", 16f, 496f);
-            LayoutWorkspaceTitle("WizardConfigGroupTitle", "AJUSTES", 536f, 144f);
+            LayoutWorkspaceTitle("PhaseCodeGroupTitle", "BLOCOS DE CÓDIGO", 16f, 584f);
+            LayoutWorkspaceTitle("WizardConfigGroupTitle", "AJUSTES", 624f, 160f);
         }
 
         private void LayoutWorkspaceTitle(string name, string text, float x, float width)

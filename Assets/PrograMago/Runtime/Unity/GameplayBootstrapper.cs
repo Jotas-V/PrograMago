@@ -242,6 +242,7 @@ namespace PrograMago.UnityIntegration
                 approvedCode = saved.approvedCode ?? string.Empty;
             }
 
+            introductionPending = saved?.introductionPending ?? false;
             RestoreTimelineOrder(saved?.timelineOrder);
             battleButton.onClick.AddListener(HandleBattle);
             nextBattleButton.onClick.AddListener(HandleNextBattle);
@@ -258,10 +259,12 @@ namespace PrograMago.UnityIntegration
             }
             InitializeLevelMapNavigation();
             InitializeGrimoireNavigation();
+            InitializeIntroduction(saved?.introductionPending ?? false);
         }
 
         private void OnDestroy()
         {
+            if (introduction != null) Destroy(introduction.gameObject);
             if (feedbackLineNumbers != null) feedbackLineNumbers.ErrorLineChanged -= UpdateErrorFeedbackLine;
             ClearCombatPresentation();
             if (presenter == null)
@@ -295,7 +298,7 @@ namespace PrograMago.UnityIntegration
                 return;
             }
 
-            if (IsMapActive || IsGrimoireActive) return;
+            if (IsIntroductionActive || IsMapActive || IsGrimoireActive) return;
             if (HandleMapShortcut(Keyboard.current?.mKey.wasPressedThisFrame == true)) return;
 
             bool isRestartPressed = Keyboard.current?.rKey.isPressed == true;
@@ -325,6 +328,7 @@ namespace PrograMago.UnityIntegration
 
         private void LateUpdate()
         {
+            LayoutLearningSidebar();
             UpdateArenaPresentation();
             PositionWizardSpawnPoint();
             PositionCombatActors();
@@ -1143,6 +1147,7 @@ namespace PrograMago.UnityIntegration
                 data.approvedMethods = new List<string>(magoMethodBook.ApprovedSources).ToArray();
                 data.methodDraft = methodDraft ?? string.Empty;
                 data.preparationCode = preparationCode ?? string.Empty;
+                data.introductionPending = introductionPending;
                 progressStore.Save(data);
                 pendingCodeSave = false;
             }

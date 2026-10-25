@@ -23,6 +23,9 @@ namespace PrograMago.UnityIntegration
         private bool pageSelected;
         public int CurrentPage { get; private set; }
         public bool IsPageReadable => progress != null && progress.CanReadGrimoirePage(CurrentPage);
+        internal bool IsIntroductionView { get; set; }
+        internal RectTransform IntroductionBook => book;
+        internal RectTransform IntroductionHints => hintButton.GetComponent<RectTransform>();
 
         private void Awake()
         {
@@ -116,7 +119,7 @@ namespace PrograMago.UnityIntegration
         }
         private void Update()
         {
-            if (progress != null && Keyboard.current?.escapeKey.wasPressedThisFrame == true) RequestClose();
+            if (!IsIntroductionView && progress != null && Keyboard.current?.escapeKey.wasPressedThisFrame == true) RequestClose();
         }
     }
 }

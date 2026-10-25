@@ -6,6 +6,7 @@ namespace PrograMago.Domain
     public sealed class PhaseOneSaveData
     {
         public int version = 4;
+        public bool introductionPending;
         public string[] battleIds;
         public int[] attemptCounts;
         public int[] failedCounts;
