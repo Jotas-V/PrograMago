@@ -139,27 +139,53 @@ namespace PrograMago.Tests.Integration
             Assert.That(ParticleCount(), Is.GreaterThan(0));
         }
 
-        [UnityTest] public IEnumerator ElementalNames_ParticlesSurroundEveryElementOnAllFourSides()
+        [UnityTest] public IEnumerator ElementalNames_ParticlesVisitAllFourSidesAcrossLifetimes()
         {
             foreach (string name in new[] { "Piromante", "Eletromante", "Hidromante" })
             {
                 Load("perimeter-" + name, "\n    " + name + "\n");
                 yield return null; yield return null;
-                for (int sample = 0; sample < 4; sample++)
+                bool above = false, below = false, left = false, right = false;
+                for (int sample = 0; sample < 24; sample++)
                 {
                     TMP_TextInfo info = input.textComponent.textInfo;
                     var first = info.characterInfo.Take(info.characterCount).Single(c => c.index == 5);
                     var last = info.characterInfo.Take(info.characterCount).Single(c => c.index == 5 + name.Length - 1);
                     var graphic = (UnityEngine.UI.MaskableGraphic)ElementalParticles();
                     Bounds bounds = graphic.canvasRenderer.GetMesh().bounds;
-                    Assert.That(bounds.min.y, Is.LessThan(first.descender), name + " precisa de partículas abaixo.");
-                    Assert.That(bounds.max.y, Is.GreaterThan(first.ascender), name + " precisa de partículas acima.");
-                    Assert.That(bounds.min.x, Is.LessThan(first.bottomLeft.x), name + " precisa de partículas à esquerda.");
-                    Assert.That(bounds.max.x, Is.GreaterThan(last.topRight.x), name + " precisa de partículas à direita.");
+                    below |= bounds.min.y < first.descender;
+                    above |= bounds.max.y > first.ascender;
+                    left |= bounds.min.x < first.bottomLeft.x;
+                    right |= bounds.max.x > last.topRight.x;
                     Assert.That(ParticleCount(), Is.EqualTo(4));
-                    yield return new WaitForSecondsRealtime(.12f);
+                    yield return new WaitForSecondsRealtime(.2f);
                 }
+                Assert.That(above && below && left && right, Is.True, name + " deve percorrer o contorno ao longo do tempo.");
             }
+        }
+
+        [UnityTest] public IEnumerator ElementalNames_ParticlesRespawnElsewhereAndFadeBetweenLifetimes()
+        {
+            Load("particle-lifetimes", "\n    Piromante\n");
+            yield return null; yield return null;
+            var graphic = (UnityEngine.UI.MaskableGraphic)ElementalParticles();
+            float minX = float.MaxValue, maxX = float.MinValue;
+            int minAlpha = 255, maxAlpha = 0;
+            for (int sample = 0; sample < 24; sample++)
+            {
+                Mesh mesh = graphic.canvasRenderer.GetMesh();
+                // Follow the first particle, rather than the combined emitter bounds.
+                minX = Mathf.Min(minX, mesh.vertices[0].x);
+                maxX = Mathf.Max(maxX, mesh.vertices[0].x);
+                minAlpha = Mathf.Min(minAlpha, mesh.colors32[0].a);
+                maxAlpha = Mathf.Max(maxAlpha, mesh.colors32[0].a);
+                yield return new WaitForSecondsRealtime(.15f);
+            }
+            TMP_TextInfo info = input.textComponent.textInfo;
+            float width = info.characterInfo[13].topRight.x - info.characterInfo[5].bottomLeft.x;
+            Assert.That(maxX - minX, Is.GreaterThan(width * .45f), "O novo nascimento deve mudar de local, não oscilar num ponto fixo.");
+            Assert.That(minAlpha, Is.LessThan(90), "A partícula precisa desaparecer entre ciclos.");
+            Assert.That(maxAlpha, Is.GreaterThan(140), "A partícula precisa voltar a aparecer.");
         }
 
         [UnityTest] public IEnumerator ElementalNames_CompletingNameCoexistsWithPopAndUndoRemovesEffects()

@@ -142,40 +142,67 @@ namespace PrograMago.UnityIntegration
             float size = Mathf.Max(1.8f, source.fontSize * .07f);
             for (int i = 0; i < 4 && ActiveParticleCount < particles.Length; i++)
             {
-                float phase = Mathf.Repeat(Time.unscaledTime * (element == CodeNameElement.Water ? .8f : 1.25f) + seed * .137f + i * .23f, 1);
-                float horizontal = Mathf.Repeat(seed * .173f + i * .271f, 1);
+                float variation = Variation(seed, i, 0, 1);
+                float lifetime = element == CodeNameElement.Water ? Mathf.Lerp(.9f, 1.4f, variation)
+                    : element == CodeNameElement.Lightning ? Mathf.Lerp(.3f, .55f, variation)
+                    : Mathf.Lerp(.65f, 1, variation);
+                float age = Time.unscaledTime / lifetime + Variation(seed, i, 0, 2);
+                int cycle = Mathf.FloorToInt(age);
+                float phase = age - cycle;
+                float horizontal = Variation(seed, i, cycle, 3);
+                float gap = size * Mathf.Lerp(1.3f, 2.4f, Variation(seed, i, cycle, 4));
+                // Each lifetime starts elsewhere; the slots never become fixed anchors.
+                int side = ((int)(Variation(seed, i, 0, 5) * 4) + cycle) & 3;
                 Color32 color = element == CodeNameElement.Fire ? new Color32(240, 83, 13, 255)
                     : element == CodeNameElement.Water ? new Color32(0, 139, 214, 255) : new Color32(222, 158, 0, 255);
-                color.a = (byte)(element == CodeNameElement.Lightning
-                    ? Mathf.Lerp(45, 230, Mathf.Pow(Mathf.Max(0, Mathf.Sin(phase * Mathf.PI * 4)), 2))
-                    : Mathf.Lerp(220, 20, phase));
-                float rise = element == CodeNameElement.Water ? 1 - phase : phase;
-                float drift = Mathf.Sin(phase * 5 + seed) * size * .3f;
+                float fade = Mathf.SmoothStep(0, 1, phase / .12f) * Mathf.SmoothStep(0, 1, (1 - phase) / .5f);
+                if (element == CodeNameElement.Lightning)
+                    fade *= .45f + .55f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(phase * Mathf.PI * 6)), 2);
+                color.a = (byte)(230 * fade);
                 Vector2 position;
-                switch (i)
+                Vector2 outward;
+                switch (side)
                 {
                     case 0:
-                        position = new Vector2(Mathf.Lerp(left, right, horizontal) + drift,
-                            top + size * (.25f + rise * 1.5f));
+                        position = new Vector2(Mathf.Lerp(left, right, horizontal), top + gap);
+                        outward = Vector2.up;
                         break;
                     case 1:
-                        position = new Vector2(right + size * 1.8f + drift,
-                            Mathf.Lerp(bottom, top, horizontal));
+                        position = new Vector2(right + size + gap, Mathf.Lerp(bottom, top, horizontal));
+                        outward = Vector2.right;
                         break;
                     case 2:
-                        // Leave room for the entire flame/bolt/drop below the word.
-                        position = new Vector2(Mathf.Lerp(left, right, horizontal) + drift,
-                            bottom - size * 4.3f + size * rise * .4f);
+                        position = new Vector2(Mathf.Lerp(left, right, horizontal), bottom - size * 3.9f - gap);
+                        outward = Vector2.down;
                         break;
                     default:
-                        position = new Vector2(left - size * 1.8f + drift,
-                            Mathf.Lerp(bottom, top, horizontal));
+                        position = new Vector2(left - size - gap, Mathf.Lerp(bottom, top, horizontal));
+                        outward = Vector2.left;
                         break;
                 }
+                Vector2 tangent = new Vector2(-outward.y, outward.x);
+                position += outward * (size * phase * .8f)
+                    + tangent * (size * phase * (Variation(seed, i, cycle, 6) - .5f));
+                if (element == CodeNameElement.Fire) position += Vector2.up * (size * phase * .9f);
+                else if (element == CodeNameElement.Water) position += Vector2.down * (size * phase * 1.3f);
+                else position += tangent * (Mathf.Sin(phase * 24) * size * .2f);
                 particles[ActiveParticleCount++] = new Particle {
-                    Element = element, Size = size * Mathf.Lerp(1.1f, .55f, phase), Color = color,
+                    Element = element, Size = size * Mathf.Lerp(1, .55f, phase), Color = color,
                     Position = position
                 };
+            }
+        }
+
+        private static float Variation(int seed, int slot, int cycle, uint channel)
+        {
+            // Independent of UnityEngine.Random so visual effects cannot alter gameplay randomness.
+            unchecked
+            {
+                uint value = (uint)seed * 747796405u + (uint)slot * 2891336453u
+                    + (uint)cycle * 277803737u + channel * 1597334677u;
+                value = (value ^ (value >> 16)) * 2246822519u;
+                value = (value ^ (value >> 13)) * 3266489917u;
+                return ((value ^ (value >> 16)) & 0x00ffffffu) / 16777216f;
             }
         }
 
