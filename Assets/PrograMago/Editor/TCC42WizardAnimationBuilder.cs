@@ -40,6 +40,10 @@ namespace PrograMago.Editor
                         value = (index < 4 ? originals : additions).Single(sprite =>
                             sprite.name == form + "_" + state + "_" + index)
                     }).ToArray();
+                    if (state == "Idle") {
+                        PrepareIdle(clip, keys.Select(key => (Sprite)key.value).ToArray());
+                        continue;
+                    }
                     clip.frameRate = 12f;
                     AnimationUtility.SetObjectReferenceCurve(clip,
                         EditorCurveBinding.PPtrCurve("", typeof(SpriteRenderer), "m_Sprite"), keys);
@@ -52,7 +56,37 @@ namespace PrograMago.Editor
                 }
             }
             AssetDatabase.SaveAssets();
-            Debug.Log("TCC-42: twelve wizard clips integrated with six frames and unchanged 0.5s cycles.");
+            Debug.Log("Wizard clips integrated; idle uses a breathing loop, walk and attack retain their 0.5s cycles.");
+        }
+
+        [MenuItem("PrograMago/Art/Polish Wizard Idle Cycles")]
+        public static void BuildIdleCycles()
+        {
+            foreach (string form in new[] { "Mago", "Piromante", "Hidromante", "Eletromante" }) {
+                var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(ArtRoot + "Animations/" + form + "-Idle.anim");
+                var binding = AnimationUtility.GetObjectReferenceCurveBindings(clip).Single();
+                var poses = AnimationUtility.GetObjectReferenceCurve(clip,binding)
+                    .Select(key => (Sprite)key.value).Distinct().ToArray();
+                if (poses.Length != 6) throw new InvalidOperationException("Expected six idle poses: " + form);
+                PrepareIdle(clip,poses);
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void PrepareIdle(AnimationClip clip, Sprite[] poses)
+        {
+            int[] order = { 0,1,2,3,4,5,4,3,2,1,0 };
+            int[] ticks = { 0,2,3,4,5,6,8,9,10,11,12 };
+            var keys = order.Select((pose,index) => new ObjectReferenceKeyframe {
+                time = ticks[index]/24f, value = poses[pose]
+            }).ToArray();
+            clip.frameRate = 24;
+            AnimationUtility.SetObjectReferenceCurve(clip,
+                EditorCurveBinding.PPtrCurve("",typeof(SpriteRenderer),"m_Sprite"),keys);
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.startTime = 0; settings.stopTime = 14f/24f; settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip,settings);
+            EditorUtility.SetDirty(clip);
         }
     }
 }

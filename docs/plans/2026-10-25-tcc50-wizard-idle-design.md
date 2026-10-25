@@ -12,3 +12,14 @@ de dois segundos. Aplicar o mesmo desenho às quatro formas.
 Validar continuidade da primeira/última pose, ausência de curvas de posição ou
 escala e referências dos sprites. Preservar testes de caminhada e ataque. Isolar
 a entrega em commit para permitir reversão após avaliação visual do usuário.
+
+## Resultado do experimento
+
+Clips salvos com 11 poses em ida/volta, pausas nos extremos e ciclo efetivo de
+aproximadamente 1,94 s. Nenhuma curva de posição, escala ou rotação foi adicionada.
+O preparador TCC-42 preserva o novo desenho ao regenerar os clips.
+
+Validação: 9/9 testes de animação e 3/3 testes PlayMode de lançamento/pausa.
+Suíte EditMode: 518/519; apenas a falha anterior da referência antiga da arte do
+mago. Comparação isolada dos sprites em `tmp/tcc50-idle-comparison.gif`.
+A avaliação estética fica pendente do usuário antes de outros polimentos.
