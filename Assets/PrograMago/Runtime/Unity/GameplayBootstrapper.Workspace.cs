@@ -267,6 +267,7 @@ namespace PrograMago.UnityIntegration
 
         private void ShowCodeDocument(string source)
         {
+            validationFeedback?.Cancel();
             if (codeInput == null) return;
             if (!UnityEngine.Application.isPlaying)
             {

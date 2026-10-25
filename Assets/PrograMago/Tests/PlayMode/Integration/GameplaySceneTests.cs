@@ -1253,7 +1253,7 @@ namespace PrograMago.Tests.Integration
             button.onClick.Invoke();
             yield return null;
 
-            Assert.That(feedbackText.text, Is.Empty);
+            Assert.That(feedbackText.text, Is.EqualTo("Código validado!"));
             Assert.That(codeInput.text, Is.EqualTo("public class Mago {}"));
         }
 
@@ -1268,14 +1268,14 @@ namespace PrograMago.Tests.Integration
         }
 
         [UnityTest]
-        public IEnumerator Battle_ValidDeclaration_KeepsFeedbackEmptyAndMagoPrefabVisible()
+        public IEnumerator Battle_ValidDeclaration_ShowsConfirmationAndMagoPrefabVisible()
         {
             codeInput.text = "public class Mago {}";
 
             battleButton.onClick.Invoke();
             yield return null;
 
-            Assert.That(feedbackText.text, Is.Empty);
+            Assert.That(feedbackText.text, Is.EqualTo("Código validado!"));
             AssertWizardAtSpawn(active: true);
         }
 

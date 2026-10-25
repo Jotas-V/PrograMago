@@ -6,6 +6,7 @@ namespace PrograMago.Presentation
 {
     public sealed class GameplayPresenter
     {
+        public event Action CodeValidated;
         private readonly SubmitCodeUseCase submitCode;
         private readonly ICodeEditorView editor;
         private readonly IFeedbackView feedback;
@@ -56,6 +57,7 @@ namespace PrograMago.Presentation
                 }
 
                 feedback.Clear();
+                CodeValidated?.Invoke();
                 learningFlow?.HandleSubmission(result);
                 return;
             }

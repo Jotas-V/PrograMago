@@ -45,6 +45,68 @@ namespace PrograMago.Tests.Integration
         private GameObject Modal(string name) => Object.FindObjectsByType<Transform>(
             FindObjectsInactive.Include,FindObjectsSortMode.None).Single(item=>item.name==name && item.gameObject.scene==game.gameObject.scene).gameObject;
 
+        private Component ValidationEffect()
+        {
+            var effect = typeof(GameplayBootstrapper).GetField("validationFeedback",Private)?.GetValue(game) as Component;
+            Assert.That(effect,Is.Not.Null,"Feedback de validação deve estar salvo na cena.");
+            return effect;
+        }
+        private static bool ValidationPlaying(Component effect) => (bool)effect.GetType().GetProperty("IsPlaying").GetValue(effect);
+
+        [UnityTest] public IEnumerator ValidationFeedback_PlaysOnlyAfterSubmitAndKeepsEditorGeometry()
+        {
+            var effect = ValidationEffect();
+            var feedback = GameObject.Find("FeedbackText").GetComponent<TMP_Text>();
+            game.SourceCode = "public class Mago {}";
+            yield return null;
+            Assert.That(ValidationPlaying(effect),Is.False,"Carregar código não é uma validação.");
+            var editor = input.GetComponent<RectTransform>();
+            Vector2 position = editor.anchoredPosition, size = editor.rect.size;
+            GameObject.Find("BattleButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(ValidationPlaying(effect),Is.True);
+            Assert.That(feedback.text,Is.EqualTo("Código validado!"));
+            Assert.That(feedback.color.g,Is.GreaterThan(feedback.color.r));
+            Assert.That(effect.GetComponent<UnityEngine.UI.Graphic>().raycastTarget,Is.False);
+            Assert.That(editor.anchoredPosition,Is.EqualTo(position));
+            Assert.That(editor.rect.size,Is.EqualTo(size));
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(ValidationPlaying(effect),Is.False);
+            Assert.That(feedback.text,Is.Empty);
+        }
+
+        [UnityTest] public IEnumerator ValidationFeedback_ErrorCancelsSuccessWithoutBeingErasedLater()
+        {
+            var effect = ValidationEffect();
+            var feedback = GameObject.Find("FeedbackText").GetComponent<TMP_Text>();
+            game.SourceCode = "public class Bruxo {}";
+            GameObject.Find("BattleButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(ValidationPlaying(effect),Is.False,"Código inválido não pode produzir confirmação.");
+            game.SourceCode = "public class Mago {}";
+            GameObject.Find("BattleButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(ValidationPlaying(effect),Is.True);
+            game.HideVictory();
+            game.ShowError(new Diagnostic("SYN001",new SourcePosition(0,1,1),"Token inesperado."));
+            Assert.That(ValidationPlaying(effect),Is.False);
+            string message = feedback.text;
+            Assert.That(message,Is.Not.Empty.And.Not.EqualTo("Código validado!"));
+            Assert.That(feedback.color.r,Is.GreaterThan(feedback.color.g));
+            yield return new WaitForSecondsRealtime(1f);
+            Assert.That(feedback.text,Is.EqualTo(message));
+        }
+
+        [UnityTest] public IEnumerator ValidationFeedback_EditingCancelsAndDoesNotRetriggerSuccess()
+        {
+            var effect = ValidationEffect();
+            game.SourceCode = "public class Mago {}";
+            GameObject.Find("BattleButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            Assert.That(ValidationPlaying(effect),Is.True);
+            game.HideVictory();
+            input.text += " ";
+            yield return null;
+            Assert.That(ValidationPlaying(effect),Is.False);
+            Assert.That(GameObject.Find("FeedbackText").GetComponent<TMP_Text>().text,Is.Empty);
+        }
+
         [UnityTest] public IEnumerator ModalEntrance_BlocksClicksAndCompletesWithTimePaused()
         {
             float scale = Time.timeScale;

@@ -10,6 +10,24 @@ namespace PrograMago.Tests.Presentation
     public sealed class GameplayPresenterTests
     {
         [Test]
+        public void CodeValidated_IsRaisedOnlyForSuccessfulSubmissionNotPreviewOrErrors()
+        {
+            var editor = new FakeCodeEditorView { SourceCode = "public class Mago {}" };
+            var presenter = CreatePresenter(editor,new FakeFeedbackView(),new FakeArenaView());
+            var signal = typeof(GameplayPresenter).GetEvent("CodeValidated");
+            Assert.That(signal,Is.Not.Null,"Validação precisa de um sinal explícito separado da prévia.");
+            int calls = 0;
+            signal.AddEventHandler(presenter,(System.Action)(()=>calls++));
+            presenter.Preview();
+            Assert.That(calls,Is.Zero);
+            presenter.Battle();
+            Assert.That(calls,Is.EqualTo(1));
+            editor.SourceCode = "public class Bruxo {}";
+            presenter.Battle(); presenter.Preview();
+            Assert.That(calls,Is.EqualTo(1));
+        }
+
+        [Test]
         public void Battle_ValidCode_ClearsFeedbackAndRevealsWizard()
         {
             var editor = new FakeCodeEditorView { SourceCode = "public class Mago {}" };

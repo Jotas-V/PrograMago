@@ -18,6 +18,10 @@ o tema visual nem reconstrói esses controles.
   `ModalEntrance`, com referência ao cartão já salvo. Ajuste duração, escala
   inicial e acomodação no Inspector; a escala afeta apenas o cartão. O fundo
   continua cobrindo a tela e os botões recebem interação após a entrada.
+- `CodeEditorPanel/CodeValidationFeedback`: brilho de validação com cor e duração
+  ajustáveis no Inspector. O objeto já fica salvo na cena, sem capturar cliques.
+  A confirmação usa a área de feedback existente e é cancelada por edição,
+  erro ou troca de fase. Digitação e restauração do progresso não o disparam.
 
 Textos da fase, código, mensagens de erro, realce do tutorial, combate e
 animações continuam dinâmicos. A numeração do código acompanha o conteúdo.

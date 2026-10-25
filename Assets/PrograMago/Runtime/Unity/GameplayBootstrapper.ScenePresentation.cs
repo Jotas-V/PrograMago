@@ -7,6 +7,8 @@ namespace PrograMago.UnityIntegration
     public sealed partial class GameplayBootstrapper
     {
         [SerializeField] private GameObject editorPreviewRoot;
+        [SerializeField] private CodeValidationFeedback validationFeedback;
+        private void HandleCodeValidated() => validationFeedback?.Play();
         [SerializeField] private Button addCombatBlockButton;
         [SerializeField] private Button removeCombatBlockButton;
         [SerializeField] private Button retryCombatButton;
@@ -92,6 +94,7 @@ namespace PrograMago.UnityIntegration
             UpdateWorkspaceUi();
             feedbackText.text = string.Empty;
             PrepareSidebarLayout();
+            PrepareValidationFeedback();
             combatStatusText.gameObject.SetActive(true);
             victoryOverlay.SetActive(false);
             restartProgressPanel.SetActive(false);
@@ -108,6 +111,24 @@ namespace PrograMago.UnityIntegration
             var entrance = root.GetComponent<ModalEntrance>();
             if (entrance == null) entrance = root.AddComponent<ModalEntrance>();
             entrance.Prepare(root.transform.Find(cardName) as RectTransform);
+        }
+
+        private void PrepareValidationFeedback()
+        {
+            if (validationFeedback == null) {
+                var existing = editorPanel.Find("CodeValidationFeedback");
+                if (existing != null) validationFeedback = existing.GetComponent<CodeValidationFeedback>();
+                else {
+                    var item = new GameObject("CodeValidationFeedback",typeof(RectTransform),typeof(CanvasRenderer),typeof(CodeValidationFeedback));
+                    item.transform.SetParent(editorPanel,false);
+                    validationFeedback = item.GetComponent<CodeValidationFeedback>();
+                }
+            }
+            var rect = validationFeedback.rectTransform;
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            rect.SetAsLastSibling();
+            validationFeedback.Prepare(feedbackText);
         }
 
         public void RefreshEditorArena(GameObject wizard, GameObject enemy)

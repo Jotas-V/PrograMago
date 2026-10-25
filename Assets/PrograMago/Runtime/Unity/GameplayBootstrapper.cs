@@ -201,6 +201,7 @@ namespace PrograMago.UnityIntegration
                 this,
                 this,
                 learningFlowPresenter);
+            presenter.CodeValidated += HandleCodeValidated;
 
             if (saved != null)
             {
@@ -273,6 +274,7 @@ namespace PrograMago.UnityIntegration
 
             SaveProgress();
             battleButton.onClick.RemoveListener(HandleBattle);
+            presenter.CodeValidated -= HandleCodeValidated;
             nextBattleButton.onClick.RemoveListener(HandleNextBattle);
             codeInput.onValueChanged.RemoveListener(HandleCodeChanged);
         }
@@ -335,6 +337,7 @@ namespace PrograMago.UnityIntegration
 
         public void ShowError(Diagnostic diagnostic)
         {
+            validationFeedback?.Cancel();
             errorFeedbackBody = null;
             codeInput.GetComponent<CodeLineNumbers>()?.ClearError();
             feedbackText.richText = false;
@@ -370,6 +373,7 @@ namespace PrograMago.UnityIntegration
 
         public void Clear()
         {
+            validationFeedback?.Cancel();
             errorFeedbackBody = null;
             codeInput.GetComponent<CodeLineNumbers>()?.ClearError();
             feedbackText.text = string.Empty;
@@ -409,6 +413,7 @@ namespace PrograMago.UnityIntegration
 
         public void Reset()
         {
+            validationFeedback?.Cancel();
             ResetFinalAttempt();
             ClearCombatPresentation();
             HideCombatControls();
@@ -582,6 +587,7 @@ namespace PrograMago.UnityIntegration
 
         public void ShowBattle(BattleDefinition battle, int battleNumber, int battleCount)
         {
+            validationFeedback?.Cancel();
             if (battle.Criterion != ValidationCriterion.UsePolymorphicMagoReference) ResetFinalAttempt();
             battleProgressText.text = $"Batalha {battleNumber}/{battleCount}  •  Arco {battle.Chapter}";
             TMP_Text battleLabel = battleButton.GetComponentInChildren<TMP_Text>();
@@ -702,6 +708,7 @@ namespace PrograMago.UnityIntegration
         private void HandleBattle()
         {
             if (HasLostAttempt) return;
+            validationFeedback?.Cancel();
             StoreWorkspaceText();
             ShowCodeDocument(codeInput.text);
             codeInput.GetComponent<CodeEditorSession>()?.ScrollToStart();
@@ -723,6 +730,7 @@ namespace PrograMago.UnityIntegration
         }
         private void HandleCodeChanged(string _)
         {
+            validationFeedback?.Cancel();
             StoreWorkspaceText();
             bool setterLesson = learningFlowPresenter != null &&
                 learningFlowPresenter.Progress.CurrentBattle.Criterion == ValidationCriterion.AddMagoSetters;
