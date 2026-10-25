@@ -21,7 +21,7 @@ namespace PrograMago.Tests.UnityIntegration
         [TestCase("Eletromante")]
         public void WizardCycles_HaveSixResolvedFramesAndKeepOriginalTiming(string form)
         {
-            foreach (string state in new[] { "Walk", "Attack" })
+            foreach (string state in new[] { "Idle", "Walk", "Attack" })
             {
                 string path = "Assets/PrograMago/Art/Characters/Animations/" + form + "-" + state + ".anim";
                 AnimationClip clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
@@ -53,29 +53,6 @@ namespace PrograMago.Tests.UnityIntegration
                 var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(controllerPath);
                 Assert.That(controller.animationClips, Does.Contain(clip), controllerPath);
             }
-        }
-
-        [TestCase("Mago")]
-        [TestCase("Piromante")]
-        [TestCase("Hidromante")]
-        [TestCase("Eletromante")]
-        public void WizardIdle_ReturnsToRestBeforeLoopingAndHoldsItsExtremes(string form)
-        {
-            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(
-                "Assets/PrograMago/Art/Characters/Animations/" + form + "-Idle.anim");
-            var binding = AnimationUtility.GetObjectReferenceCurveBindings(clip).Single();
-            var keys = AnimationUtility.GetObjectReferenceCurve(clip, binding);
-            Assert.That(keys.Last().value, Is.SameAs(keys.First().value), "O ciclo deve terminar na pose de repouso.");
-            Assert.That(keys.All(key => key.value is Sprite), Is.True);
-            Assert.That(keys.Select(key => key.value).Distinct().Count(), Is.EqualTo(6));
-            Assert.That(keys.Length % 2, Is.EqualTo(1));
-            for (int i=0;i<keys.Length;i++)
-                Assert.That(keys[i].value, Is.SameAs(keys[keys.Length-1-i].value), "O retorno deve percorrer as mesmas poses.");
-            var intervals = keys.Skip(1).Select((key,index)=>key.time-keys[index].time).ToArray();
-            Assert.That(intervals.Max(), Is.GreaterThan(intervals.Min()*1.5f), "Evitar cadência mecânica uniforme.");
-            Assert.That(clip.length/.3f, Is.InRange(1.8f,2.4f));
-            Assert.That(AnimationUtility.GetAnimationClipSettings(clip).loopTime, Is.True);
-            Assert.That(AnimationUtility.GetCurveBindings(clip), Is.Empty, "Respiração não deve deslocar ou deformar o personagem.");
         }
     }
 }
