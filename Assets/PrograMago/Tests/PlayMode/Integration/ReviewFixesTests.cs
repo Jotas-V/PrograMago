@@ -68,6 +68,91 @@ namespace PrograMago.Tests.Integration
                 (glyph.vertex_TR.position.x - glyph.vertex_TL.position.x);
         }
 
+        private Component ElementalParticles()
+        {
+            Type type = typeof(GameplayBootstrapper).Assembly.GetType("PrograMago.UnityIntegration.CodeElementalParticles");
+            Assert.That(type, Is.Not.Null, "Partículas elementais precisam acompanhar o texto.");
+            Component component = input.GetComponentInChildren(type, true);
+            Assert.That(component, Is.Not.Null);
+            return component;
+        }
+
+        private int ParticleCount() => (int)ElementalParticles().GetType().GetProperty("ActiveParticleCount")
+            .GetValue(ElementalParticles());
+
+        private float LetterY(int index)
+        {
+            TMP_CharacterInfo glyph = input.textComponent.textInfo.characterInfo[index];
+            return input.textComponent.textInfo.meshInfo[glyph.materialReferenceIndex].vertices[glyph.vertexIndex].y;
+        }
+
+        [UnityTest] public IEnumerator ElementalNames_ColorsAndContinuousMovementPreserveTextAndLayout()
+        {
+            const string source = "Piromante Eletromante Hidromante";
+            Load("elements", source); yield return null; yield return null;
+            Color32 fire = SyntaxColorAt(0), lightning = SyntaxColorAt(source.IndexOf("Eletromante", StringComparison.Ordinal)),
+                water = SyntaxColorAt(source.IndexOf("Hidromante", StringComparison.Ordinal));
+            Assert.That(fire.r, Is.GreaterThan(fire.g * 2));
+            Assert.That(lightning.r, Is.GreaterThan(lightning.b + 80));
+            Assert.That(lightning.g, Is.GreaterThan(lightning.b + 60));
+            Assert.That(water.b, Is.GreaterThan(water.r + 80));
+            float y = LetterY(0);
+            int caret = input.stringPosition;
+            yield return new WaitForSecondsRealtime(.23f);
+            Assert.That(Mathf.Abs(LetterY(0) - y), Is.GreaterThan(.01f));
+            for (int i = 0; i < 35; i++) input.textComponent.ForceMeshUpdate();
+            for (int i = 0; i < input.textComponent.textInfo.characterCount; i++) {
+                var glyph = input.textComponent.textInfo.characterInfo[i];
+                if (glyph.isVisible)
+                    Assert.That(Mathf.Abs(LetterY(i) - glyph.vertex_BL.position.y), Is.LessThan(input.textComponent.fontSize * .15f));
+            }
+            Assert.That(input.text, Is.EqualTo(source));
+            Assert.That(input.stringPosition, Is.EqualTo(caret));
+            Assert.That(input.textComponent.textInfo.lineCount, Is.EqualTo(1));
+            Assert.That(ParticleCount(), Is.GreaterThan(0));
+        }
+
+        [UnityTest] public IEnumerator ElementalNames_ParticlesAreClippedBoundedAndClearOnDocumentSwitch()
+        {
+            Load("many-elements", string.Join(" ", Enumerable.Repeat("Piromante Eletromante Hidromante", 70)));
+            yield return null; yield return null;
+            var graphic = (UnityEngine.UI.MaskableGraphic)ElementalParticles();
+            Assert.That(graphic.raycastTarget, Is.False);
+            Assert.That(graphic.maskable, Is.True);
+            Assert.That(graphic.transform.IsChildOf(input.textViewport), Is.True);
+            Assert.That(ParticleCount(), Is.InRange(1, 64));
+            Load("plain", "public class Mago {}"); yield return null; yield return null;
+            Assert.That(ParticleCount(), Is.EqualTo(0));
+            Assert.That(graphic.canvasRenderer.GetMesh().vertexCount, Is.EqualTo(0));
+            Load("not-elements", "\"Piromante\" // Eletromante\nHidromanteExtra");
+            yield return null; yield return null;
+            Assert.That(ParticleCount(), Is.EqualTo(0));
+            Assert.That(SyntaxColorAt(1), Is.EqualTo(new Color32(36, 109, 43, 255)));
+        }
+
+        [UnityTest] public IEnumerator ElementalNames_OffscreenNamesEmitOnlyAfterScrolling()
+        {
+            Load("offscreen-element", string.Concat(Enumerable.Repeat("linha\n", 90)) + "Hidromante");
+            input.verticalScrollbar.value = 0; yield return null; yield return null;
+            Assert.That(ParticleCount(), Is.EqualTo(0));
+            input.verticalScrollbar.value = 1; yield return null; yield return null;
+            Assert.That(ParticleCount(), Is.GreaterThan(0));
+        }
+
+        [UnityTest] public IEnumerator ElementalNames_CompletingNameCoexistsWithPopAndUndoRemovesEffects()
+        {
+            yield return FocusCode("Piromant¦"); TypeCharacter('e', KeyCode.E);
+            Assert.That(RenderedScaleAt(8), Is.InRange(.7f, 1.15f));
+            yield return new WaitForSecondsRealtime(.22f);
+            Assert.That(ParticleCount(), Is.GreaterThan(0));
+            Assert.That(input.text, Is.EqualTo("Piromante"));
+            Assert.That(input.stringPosition, Is.EqualTo(9));
+            Assert.That(Undo(), Is.True); yield return null; yield return null;
+            Assert.That(input.text, Is.EqualTo("Piromant"));
+            Assert.That(ParticleCount(), Is.EqualTo(0));
+            Assert.That(RenderedScaleAt(0), Is.EqualTo(1).Within(.001f));
+        }
+
         private void TypeCharacter(char character, KeyCode key)
         {
             input.ProcessEvent(new Event { type = EventType.KeyDown, keyCode = key, character = character });

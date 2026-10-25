@@ -11,6 +11,7 @@ namespace PrograMago.UnityIntegration
         private TMP_Text source;
         private string lastText;
         private CodeSyntaxKind[] kinds;
+        private CodeNameElement[] elements;
 
         private void Awake() { source = GetComponent<TMP_InputField>().textComponent; }
         private void OnEnable()
@@ -26,6 +27,7 @@ namespace PrograMago.UnityIntegration
             {
                 lastText = text;
                 kinds = CodeSyntaxHighlighter.Classify(text);
+                elements = ElementalCodeNames.Classify(text);
             }
             Color32 normal = source.color;
             for (int i = 0; i < info.characterCount; i++)
@@ -35,6 +37,8 @@ namespace PrograMago.UnityIntegration
                 CodeSyntaxKind kind = glyph.index >= 0 && glyph.index < kinds.Length
                     ? kinds[glyph.index] : CodeSyntaxKind.Plain;
                 Color32 color = ColorFor(kind, normal);
+                if (glyph.index >= 0 && glyph.index < elements.Length && elements[glyph.index] != CodeNameElement.None)
+                    color = CodeElementalParticles.ColorFor(elements[glyph.index]);
                 Color32[] colors = info.meshInfo[glyph.materialReferenceIndex].colors32;
                 for (int vertex = glyph.vertexIndex; vertex < glyph.vertexIndex + 4; vertex++)
                 {

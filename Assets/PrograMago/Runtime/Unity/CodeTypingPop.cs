@@ -17,6 +17,7 @@ namespace PrograMago.UnityIntegration
         private TMP_InputField input;
         private TMP_Text source;
         private TMP_MeshInfo[] baseline;
+        private CodeElementalParticles elemental;
         private string lastText;
 
         private void Awake()
@@ -24,6 +25,14 @@ namespace PrograMago.UnityIntegration
             input = GetComponent<TMP_InputField>();
             source = input.textComponent;
             lastText = input.text;
+            var layer = new GameObject("CodeElementalParticles", typeof(RectTransform), typeof(CanvasRenderer), typeof(CodeElementalParticles));
+            layer.transform.SetParent(source.transform, false);
+            var rect = layer.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero; rect.anchorMax = Vector2.one;
+            rect.pivot = source.rectTransform.pivot;
+            rect.offsetMin = rect.offsetMax = Vector2.zero;
+            elemental = layer.GetComponent<CodeElementalParticles>();
+            elemental.Initialize(input);
         }
 
         private void OnEnable() { source.OnPreRenderText += Rebuilt; }
@@ -63,19 +72,19 @@ namespace PrograMago.UnityIntegration
         {
             if (lastText != input.text) { Clear(); return; }
             // TMP supplies fresh geometry here; never cache the scaled output.
-            baseline = letters.Count > 0 ? info.CopyMeshInfoVertexData() : null;
+            baseline = letters.Count > 0 || elemental.HasNames ? info.CopyMeshInfoVertexData() : null;
             Apply(info);
         }
 
         private void LateUpdate()
         {
             if (lastText != input.text) { Clear(); source.havePropertiesChanged = true; return; }
-            if (letters.Count == 0 || baseline == null) return;
+            if (baseline == null) return;
             RestoreVertices(false);
             letters.RemoveAll(letter => Time.unscaledTime - letter.StartedAt >= Duration);
             Apply(source.textInfo);
-            source.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
-            if (letters.Count == 0) baseline = null;
+            source.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices | TMP_VertexDataUpdateFlags.Colors32);
+            if (letters.Count == 0 && !elemental.HasNames) baseline = null;
         }
 
         private void RestoreVertices(bool upload = true)
@@ -110,6 +119,7 @@ namespace PrograMago.UnityIntegration
                     break;
                 }
             }
+            elemental.AnimateLetters(info);
         }
 
         private void OnDisable()
