@@ -69,6 +69,7 @@ namespace PrograMago.UnityIntegration
                 SetChildTextColor(name, new Color32(47, 39, 30, 255));
             foreach (Button button in Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
+                if (button.GetComponentInParent<GameIntroduction>() != null) continue;
                 ApplyButtonArt(button, button.name == "BattleButton");
                 var label = button.GetComponentInChildren<TMP_Text>(true);
                 if (label != null) { LayoutButtonLabel(button, label); label.color = new Color32(255, 245, 214, 255); label.fontStyle = FontStyles.Bold; }
@@ -162,6 +163,7 @@ namespace PrograMago.UnityIntegration
         private void ApplyButtonArt(Button button, bool battleButtonStyle)
         {
             if (button == null) return;
+            if (button.GetComponentInParent<GameIntroduction>() != null) return;
             var image = button.GetComponent<Image>();
             if (image == null)
             {

@@ -236,6 +236,38 @@ namespace PrograMago.Tests.Integration
         }
         private void IntroClick() => GameObject.Find("IntroductionClickSurface").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
 
+        [UnityTest] public IEnumerator Introduction_TransparentSurfaceKeepsEveryFocusAreaVisible()
+        {
+            GameObject.Find("IntroductionHelpButton").GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+            yield return IntroReady();
+            var surface = GameObject.Find("IntroductionClickSurface");
+            var image = surface.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(image.color.a,Is.Zero,"A superfície de clique não pode pintar o jogo de marrom.");
+            Assert.That(image.sprite,Is.Null);
+            Assert.That(surface.GetComponent<UnityEngine.UI.Button>().transition,Is.EqualTo(UnityEngine.UI.Selectable.Transition.None));
+            Assert.That(surface.GetComponent<ButtonJuice>(),Is.Null,"A área de tela inteira não é um botão visual.");
+            Assert.That(surface.transform.localScale,Is.EqualTo(Vector3.one));
+            foreach(var border in surface.GetComponentsInChildren<PaperPanelBorder>(true)) Assert.That(border.enabled,Is.False);
+            for(int step=0;step<7;step++) {
+                yield return null;
+                if(step>0 && step<6) {
+                    var target = IntroValue<RectTransform>("FocusTarget");
+                    Assert.That(target,Is.Not.Null);
+                    var canvas = target.GetComponentInParent<Canvas>();
+                    var camera = canvas.renderMode==RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+                    var point = RectTransformUtility.WorldToScreenPoint(camera,target.TransformPoint(target.rect.center));
+                    for(int i=0;i<4;i++) {
+                        var shade = GameObject.Find("IntroductionShade"+i).GetComponent<RectTransform>();
+                        if(shade.rect.width<.1f || shade.rect.height<.1f) continue;
+                        Assert.That(RectTransformUtility.RectangleContainsScreenPoint(shade,point),Is.False,
+                            "O centro do alvo deve estar descoberto na etapa "+step);
+                    }
+                }
+                if(step<6) { IntroClick(); IntroClick(); yield return IntroReady(); }
+            }
+            IntroCall("Skip"); yield return IntroReady();
+        }
+
         [UnityTest] public IEnumerator Introduction_ReplayClickCompletesThenAdvancesAndSkipPreservesCode()
         {
             game.SourceCode = "public class Mago {";

@@ -35,7 +35,7 @@ namespace PrograMago.UnityIntegration
         {
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 30000;
-            if (screen != null) return;
+            if (screen != null) { PrepareClickSurface(); return; }
             screen = GetComponent<RectTransform>();
             var scaler = GetComponent<UnityEngine.UI.CanvasScaler>();
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -68,6 +68,20 @@ namespace PrograMago.UnityIntegration
             body.text = preview.Text;
             prompt.text = "Clique para continuar";
             canvas.enabled = false; group.blocksRaycasts = false;
+            PrepareClickSurface();
+        }
+
+        private void PrepareClickSurface()
+        {
+            var image = surface.GetComponent<UnityEngine.UI.Image>();
+            image.sprite = null; image.type = UnityEngine.UI.Image.Type.Simple;
+            image.color = Color.clear; image.raycastTarget = true;
+            surface.targetGraphic = image;
+            surface.transition = UnityEngine.UI.Selectable.Transition.None;
+            surface.transform.localScale = Vector3.one;
+            foreach (var border in surface.GetComponentsInChildren<PaperPanelBorder>(true)) border.enabled = false;
+            var juice = surface.GetComponent<ButtonJuice>();
+            if (juice != null) UnityEngine.Object.DestroyImmediate(juice);
         }
 #endif
 

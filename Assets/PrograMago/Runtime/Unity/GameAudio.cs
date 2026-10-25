@@ -82,7 +82,8 @@ namespace PrograMago.UnityIntegration
             foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
                 if (listener.gameObject != gameObject) listener.enabled = false;
             foreach (var button in FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                if (button.GetComponent<ButtonJuice>() == null) button.gameObject.AddComponent<ButtonJuice>();
+                if (button.name != "IntroductionClickSurface" && button.GetComponent<ButtonJuice>() == null)
+                    button.gameObject.AddComponent<ButtonJuice>();
         }
 
         public static bool Play(GameSound sound) => Instance.PlayEffect(sound);

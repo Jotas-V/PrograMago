@@ -48,6 +48,21 @@ namespace PrograMago.Tests.UnityIntegration
         }
 
         [Test]
+        public void Scene_TutorialSurfaceStaysTransparentAfterPresentationRefresh()
+        {
+            var surface = FindSceneObject("IntroductionClickSurface");
+            var image = surface.GetComponent<UnityEngine.UI.Image>();
+            Assert.That(image.color.a,Is.Zero,"A transparência precisa estar salva na cena.");
+            FindBehaviourWithProperty("codeInput").GetType().GetMethod("PrepareScenePresentation")
+                .Invoke(FindBehaviourWithProperty("codeInput"),null);
+            Assert.That(image.color.a,Is.Zero,"O tema genérico não pode cobrir o tutorial.");
+            Assert.That(image.sprite,Is.Null);
+            Assert.That(surface.GetComponent<UnityEngine.UI.Button>().transition,Is.EqualTo(UnityEngine.UI.Selectable.Transition.None));
+            foreach(var component in surface.GetComponentsInChildren<MonoBehaviour>(true))
+                if(component!=null && component.GetType().Name=="PaperPanelBorder") Assert.That(component.enabled,Is.False);
+        }
+
+        [Test]
         public void Scene_GrimoireHasNoButtonBackgroundOrBorder()
         {
             var book = FindSceneObject("OpenGrimoireButton");
