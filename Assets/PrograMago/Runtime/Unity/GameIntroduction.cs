@@ -11,31 +11,38 @@ namespace PrograMago.UnityIntegration
     {
         private GameplayBootstrapper owner;
         private IntroductionDialogue dialogue;
-        private Canvas canvas;
-        private CanvasGroup group;
-        private RectTransform screen, panel, portrait;
-        private TMP_Text title, body, prompt;
-        private UnityEngine.UI.Button previous, next, skip;
-        private readonly RectTransform[] shades = new RectTransform[4], borders = new RectTransform[4];
+        [SerializeField] private Canvas canvas;
+        [SerializeField] private CanvasGroup group;
+        [SerializeField] private RectTransform screen, panel, portrait;
+        [SerializeField] private TMP_Text title, body, prompt;
+        [SerializeField] private UnityEngine.UI.Button previous, next, skip, surface;
+        [SerializeField] private RectTransform[] shades = new RectTransform[4], borders = new RectTransform[4];
         private bool ending;
         public bool IsActive { get; private set; }
         public bool IsTransitioning { get; private set; }
         public int StepIndex => dialogue == null ? 0 : dialogue.StepIndex;
         public RectTransform FocusTarget { get; private set; }
 
-        public void Initialize(GameplayBootstrapper game, TMP_FontAsset font, Sprite mage)
+        public void Initialize(GameplayBootstrapper game)
         {
             owner = game;
+            surface.onClick.AddListener(Advance);
+            previous.onClick.AddListener(Previous); next.onClick.AddListener(Advance); skip.onClick.AddListener(Skip);
+        }
+
+#if UNITY_EDITOR
+        public void PreparePresentation(TMP_FontAsset font, Sprite mage)
+        {
             canvas = GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 30000;
+            if (screen != null) return;
             screen = GetComponent<RectTransform>();
             var scaler = GetComponent<UnityEngine.UI.CanvasScaler>();
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080); scaler.matchWidthOrHeight = .5f;
             group = GetComponent<CanvasGroup>();
-            var surface = Button("IntroductionClickSurface", screen, "", font, Vector2.zero, Vector2.one);
+            surface = Button("IntroductionClickSurface", screen, "", font, Vector2.zero, Vector2.one);
             surface.GetComponent<UnityEngine.UI.Image>().color = Color.clear;
-            surface.onClick.AddListener(Advance);
             for(int i=0;i<4;i++) {
                 shades[i] = Image("IntroductionShade"+i, screen, new Color32(8, 13, 24, 190)).rectTransform;
                 borders[i] = Image("IntroductionFocus"+i, screen, new Color32(237, 190, 91, 255)).rectTransform;
@@ -54,9 +61,15 @@ namespace PrograMago.UnityIntegration
             previous = Button("IntroductionPrevious", panel, "Anterior", font, new Vector2(.55f,.04f), new Vector2(.69f,.21f));
             next = Button("IntroductionNext", panel, "Próximo", font, new Vector2(.70f,.04f), new Vector2(.84f,.21f));
             skip = Button("IntroductionSkip", panel, "Pular", font, new Vector2(.85f,.04f), new Vector2(.975f,.21f));
-            previous.onClick.AddListener(Previous); next.onClick.AddListener(Advance); skip.onClick.AddListener(Skip);
+            Anchors(panel, new Vector2(.18f,.025f), new Vector2(.97f,.30f));
+            Anchors(portrait, new Vector2(.02f,.025f), new Vector2(.18f,.33f));
+            var preview = new IntroductionDialogue();
+            title.text = "MAGO GUIA · 1/7 — " + preview.Title;
+            body.text = preview.Text;
+            prompt.text = "Clique para continuar";
             canvas.enabled = false; group.blocksRaycasts = false;
         }
+#endif
 
         public void Begin()
         {

@@ -44,6 +44,15 @@ namespace PrograMago.UnityIntegration
             UpdateWorkspaceUi();
         }
 
+        private void BindWorkspaceControls()
+        {
+            preparationWorkspaceButton.onClick.AddListener(() => SelectWorkspace(WorkspaceArea.Preparation));
+            if (methodsWorkspaceButton != null) methodsWorkspaceButton.gameObject.SetActive(false);
+            if (approveMethodButton != null) approveMethodButton.gameObject.SetActive(false);
+            RefreshCodeBlockButtons();
+            UpdateWorkspaceUi();
+        }
+
         private void LayoutCodeFileButtons()
         {
             float x = 16f;

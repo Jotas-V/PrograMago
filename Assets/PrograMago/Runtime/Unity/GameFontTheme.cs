@@ -8,16 +8,10 @@ namespace PrograMago.UnityIntegration
     {
         private static TMP_FontAsset font;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void Initialize()
+#if UNITY_EDITOR
+        public static void PrepareScene(Scene scene)
         {
             font = Resources.Load<TMP_FontAsset>("Fonts/PixelCode SDF");
-            SceneManager.sceneLoaded -= ApplyScene;
-            SceneManager.sceneLoaded += ApplyScene;
-        }
-
-        private static void ApplyScene(Scene scene, LoadSceneMode mode)
-        {
             if (font == null) return;
             foreach (GameObject root in scene.GetRootGameObjects())
                 foreach (TMP_Text text in root.GetComponentsInChildren<TMP_Text>(true))
@@ -27,5 +21,6 @@ namespace PrograMago.UnityIntegration
                     text.fontSharedMaterial = font.material;
                 }
         }
+#endif
     }
 }

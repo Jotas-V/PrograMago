@@ -31,6 +31,35 @@ namespace PrograMago.Tests.UnityIntegration
         }
 
         [Test]
+        public void Scene_SavesCurrentFontNavigationAndIntroductionBeforePlay()
+        {
+            var font = AssetDatabase.LoadMainAssetAtPath("Assets/PrograMago/Resources/Fonts/PixelCode SDF.asset");
+            foreach (var text in scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<MonoBehaviour>(true))) {
+                if (text == null || text.GetType().Name != "TextMeshProUGUI") continue;
+                Assert.That(new SerializedObject(text).FindProperty("m_fontAsset").objectReferenceValue,
+                    Is.SameAs(font), text.name + " deve mostrar a fonte final no Editor.");
+            }
+            foreach (string name in new[] { "GameIntroduction", "IntroductionClickSurface", "IntroductionHelpButton", "OpenLevelMapButton" })
+                Assert.That(FindSceneObjectOrNull(name), Is.Not.Null, name + " deve estar salvo na cena.");
+            Assert.That(FindSceneObject("GameIntroduction").GetComponent<Canvas>().enabled, Is.False);
+            Assert.That(FindSceneObject("OpenGrimoireButton").transform.parent.GetComponent<UnityEngine.UI.VerticalLayoutGroup>(), Is.Not.Null);
+            Assert.That(FindSceneObject("BonecoPreview").GetComponent<SpriteRenderer>().sprite.name,
+                Does.Not.Contain("UISprite"), "A prévia deve usar arte de personagem.");
+        }
+
+        [Test]
+        public void Scene_GrimoireHasNoButtonBackgroundOrBorder()
+        {
+            var book = FindSceneObject("OpenGrimoireButton");
+            foreach (var graphic in book.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                if (graphic.name != "GrimoireBookIcon")
+                    Assert.That(graphic.color.a, Is.Zero, graphic.name + " não deve desenhar um fundo.");
+            foreach (var component in book.GetComponentsInChildren<MonoBehaviour>(true))
+                if (component != null && component.GetType().Name == "PaperPanelBorder")
+                    Assert.That(component.enabled, Is.False);
+        }
+
+        [Test]
         public void Scene_DefeatModalIsAuthoredWithoutLegacyEditExit()
         {
             var overlay = FindSceneObject("CombatDefeatOverlay").GetComponent<RectTransform>();

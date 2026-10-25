@@ -14,19 +14,14 @@ namespace PrograMago.UnityIntegration
         private int? mapWizardStartIndex;
         private bool mapTransition;
         private bool mapPausedCombat;
+        [SerializeField] private UnityEngine.UI.Button openLevelMapButton;
         private readonly List<Behaviour> mapHiddenBehaviours = new List<Behaviour>();
         public LevelMapView LevelMap => levelMap;
         public bool IsMapActive { get; private set; }
 
         private void InitializeLevelMapNavigation()
         {
-            var pauseRect = pauseCombatButton.GetComponent<RectTransform>();
-            pauseRect.anchorMin = new Vector2(.805f,.82f);
-            pauseRect.anchorMax = new Vector2(.885f,.98f);
-            pauseRect.offsetMin = pauseRect.offsetMax = Vector2.zero;
-            var button = CreateButton("OpenLevelMapButton", arenaFrame, "Mapa [M]",
-                new Vector2(0.89f, 0.82f), new Vector2(0.995f, 0.98f));
-            button.onClick.AddListener(() => ToggleLevelMap());
+            openLevelMapButton.onClick.AddListener(() => ToggleLevelMap());
             var label = nextBattleButton.GetComponentInChildren<TMP_Text>();
             if (label != null && victoryOverlay.activeSelf && learningFlowPresenter.Progress.HasCompletedJourney)
                 label.text = "Voltar ao mapa";
@@ -35,6 +30,18 @@ namespace PrograMago.UnityIntegration
             defeatMap.onClick.RemoveAllListeners();
             defeatMap.onClick.AddListener(() => ToggleLevelMap());
         }
+
+#if UNITY_EDITOR
+        private void PrepareLevelMapNavigation()
+        {
+            var pauseRect = pauseCombatButton.GetComponent<RectTransform>();
+            pauseRect.anchorMin = new Vector2(.805f,.82f);
+            pauseRect.anchorMax = new Vector2(.885f,.98f);
+            pauseRect.offsetMin = pauseRect.offsetMax = Vector2.zero;
+            if (openLevelMapButton == null) openLevelMapButton = CreateButton("OpenLevelMapButton", arenaFrame, "Mapa [M]",
+                new Vector2(0.89f, 0.82f), new Vector2(0.995f, 0.98f));
+        }
+#endif
 
         public bool HandleMapShortcut(bool pressed)
         {

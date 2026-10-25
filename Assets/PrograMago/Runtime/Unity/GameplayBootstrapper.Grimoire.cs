@@ -29,7 +29,6 @@ namespace PrograMago.UnityIntegration
         private void InitializeGrimoireNavigation()
         {
             if (openGrimoireButton != null) openGrimoireButton.onClick.AddListener(() => OpenGrimoire());
-            LayoutGrimoireButton();
         }
 
         private void LayoutGrimoireButton()

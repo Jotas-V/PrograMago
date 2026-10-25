@@ -222,6 +222,15 @@ namespace PrograMago.UnityIntegration
                 new Color(1f, 0.95f, 0.69f, 0.82f));
         }
 
+        private void BindArenaAtmosphere()
+        {
+            arenaAtmosphereRoot = transform.Find("ArenaAtmosphere");
+            if (arenaAtmosphereRoot == null) return;
+            windRenderer = arenaAtmosphereRoot.Find("Wind")?.GetComponent<SpriteRenderer>();
+            leavesRenderer = arenaAtmosphereRoot.Find("Leaves")?.GetComponent<SpriteRenderer>();
+            fireflyRenderer = arenaAtmosphereRoot.Find("Firefly")?.GetComponent<SpriteRenderer>();
+        }
+
         private SpriteRenderer EnsureAmbientSprite(string name, Sprite[] frames, float frameDuration,
             int sortingOrder, Color color)
         {

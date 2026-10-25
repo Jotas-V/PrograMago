@@ -5,7 +5,8 @@ namespace PrograMago.UnityIntegration
 {
     public sealed partial class GameplayBootstrapper
     {
-        private GameIntroduction introduction;
+        [SerializeField] private GameIntroduction introduction;
+        [SerializeField] private UnityEngine.UI.Button introductionHelpButton;
         private bool introductionPending;
         private bool introductionPausedCombat;
         private bool introductionInputEnabled, introductionBattleEnabled;
@@ -14,16 +15,26 @@ namespace PrograMago.UnityIntegration
         private void InitializeIntroduction(bool pending)
         {
             introductionPending = pending && learningFlowPresenter.Progress.CurrentBattleIndex == 0;
-            var root = new GameObject("GameIntroduction", typeof(RectTransform), typeof(Canvas),
-                typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster), typeof(CanvasGroup), typeof(GameIntroduction));
-            introduction = root.GetComponent<GameIntroduction>();
-            introduction.Initialize(this, objectiveText.font, wizardPrefab.GetComponent<SpriteRenderer>()?.sprite);
-            var help = CreateButton("IntroductionHelpButton", titleText.transform.parent, "?",
-                new Vector2(.88f, .94f), new Vector2(.98f, .995f));
-            help.GetComponentInChildren<TMP_Text>().fontSizeMax = 23;
-            help.onClick.AddListener(() => introduction.Begin());
+            introduction.Initialize(this);
+            introductionHelpButton.onClick.AddListener(() => introduction.Begin());
             if (introductionPending) introduction.Begin();
         }
+
+#if UNITY_EDITOR
+        private void PrepareIntroductionPresentation()
+        {
+            if (introduction == null) {
+                var root = new GameObject("GameIntroduction", typeof(RectTransform), typeof(Canvas),
+                    typeof(UnityEngine.UI.CanvasScaler), typeof(UnityEngine.UI.GraphicRaycaster), typeof(CanvasGroup), typeof(GameIntroduction));
+                introduction = root.GetComponent<GameIntroduction>();
+            }
+            introduction.transform.SetParent(null, false);
+            introduction.PreparePresentation(objectiveText.font, wizardPrefab.GetComponent<SpriteRenderer>()?.sprite);
+            if (introductionHelpButton == null) introductionHelpButton = CreateButton("IntroductionHelpButton", titleText.transform.parent, "?",
+                new Vector2(.88f, .94f), new Vector2(.98f, .995f));
+            introductionHelpButton.GetComponentInChildren<TMP_Text>().fontSizeMax = 23;
+        }
+#endif
 
         internal bool BeginIntroduction()
         {

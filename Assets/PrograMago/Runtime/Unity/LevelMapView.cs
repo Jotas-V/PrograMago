@@ -56,7 +56,6 @@ namespace PrograMago.UnityIntegration
 
         private void Start()
         {
-            LayoutPixelLabels();
             for (int i = 0; i < phaseButtons.Length; i++) {
                 int index = i;
                 phaseButtons[i].onClick.AddListener(() => SelectPhase(index));
@@ -203,7 +202,8 @@ namespace PrograMago.UnityIntegration
             mapCamera.transform.position = position;
         }
 
-        private void LayoutPixelLabels()
+#if UNITY_EDITOR
+        public void PreparePixelLabels()
         {
             for(int i=0;i<phaseButtons.Length;i++) {
                 var node=phaseButtons[i].GetComponent<RectTransform>();
@@ -224,6 +224,7 @@ namespace PrograMago.UnityIntegration
                 label.margin=new Vector4(10,5,10,5);
             }
         }
+#endif
 
         private void RefreshState()
         {

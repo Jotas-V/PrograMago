@@ -28,8 +28,7 @@ namespace PrograMago.UnityIntegration
             }
 
             editorAnchorMaxX = editorPanel.anchorMax.x;
-            LayoutDefinitionStrip();
-            EnsureWorkspaceControls();
+            BindWorkspaceControls();
             magoStatsText.text = enemyStatsText.text = combatStatusText.text = string.Empty;
             combatStatusText.gameObject.SetActive(false);
             pauseCombatButton.gameObject.SetActive(false);
@@ -70,8 +69,12 @@ namespace PrograMago.UnityIntegration
                 CreateEnemyGuide();
             }
             EnsureWorkspaceControls();
+            PrepareLevelMapNavigation();
+            PrepareIntroductionPresentation();
             LoadTCC40Visuals();
             ApplyTCC40PresentationArt();
+            // The book deliberately overrides the generic button theme with a transparent hit area.
+            PrepareGrimoirePresentation();
             EnsureDefeatModal();
             EnsureArenaAtmosphere();
             RestoreTimelineOrder(null);
@@ -79,15 +82,14 @@ namespace PrograMago.UnityIntegration
             SetTimelineAvailable(true);
             ShowEnemyGuide(true);
             var path = learningPath.ToDomain();
-            for (int i = 0; i < path.Battles.Count; i++)
-                if (path.Battles[i].Criterion == Domain.ValidationCriterion.ConstructAndInstantiateEnemy)
-                { ShowBattle(path.Battles[i], i + 1, path.Battles.Count); break; }
+            ShowBattle(path.Battles[0], 1, path.Battles.Count);
             magoStatsText.text = "Prévia do Mago · atributos definidos pelo código";
             enemyStatsText.text = "Prévia do Boneco · casa 16";
             combatStatusText.text = "Prévia do Editor · o progresso do jogador é carregado somente no Play";
             workspaceArea = WorkspaceArea.Classes;
             UpdateWorkspaceUi();
             feedbackText.text = string.Empty;
+            PrepareSidebarLayout();
             combatStatusText.gameObject.SetActive(true);
             victoryOverlay.SetActive(false);
             restartProgressPanel.SetActive(false);

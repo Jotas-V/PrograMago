@@ -122,9 +122,8 @@ namespace PrograMago.UnityIntegration
 
             LoadTCC40Visuals();
             if (!BindScenePresentation()) { enabled = false; return; }
-            ApplyTCC40PresentationArt();
-            EnsureDefeatModal();
-            EnsureArenaAtmosphere();
+            defeatBodyText = combatDefeatOverlay.transform.Find("CombatDefeatCard/CombatDefeatBody").GetComponent<TMP_Text>();
+            BindArenaAtmosphere();
             UpdateArenaPresentation();
             PositionWizardSpawnPoint();
 
@@ -328,7 +327,6 @@ namespace PrograMago.UnityIntegration
 
         private void LateUpdate()
         {
-            LayoutLearningSidebar();
             UpdateArenaPresentation();
             PositionWizardSpawnPoint();
             PositionCombatActors();

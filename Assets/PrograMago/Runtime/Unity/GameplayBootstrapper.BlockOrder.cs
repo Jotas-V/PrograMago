@@ -75,6 +75,8 @@ namespace PrograMago.UnityIntegration
 
         public void RefreshTimelineLayout()
         {
+            // Authored toolbar geometry belongs to the scene; runtime only changes state.
+            if (UnityEngine.Application.isPlaying) return;
             if (timelineContent == null) return;
             LayoutDefinitionStrip();
             RectTransform strip = timelineContent.parent.parent.GetComponent<RectTransform>();
