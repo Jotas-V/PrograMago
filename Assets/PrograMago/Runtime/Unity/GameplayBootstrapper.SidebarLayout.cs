@@ -20,23 +20,24 @@ namespace PrograMago.UnityIntegration
             sidebarTitle = titleText.text; sidebarFont = objectiveText.font;
             float height = parent.rect.height, width = parent.rect.width * .88f;
             SidebarRegion(battleProgressText.rectTransform,.06f,.83f,height-42,height-12);
-            titleText.enableAutoSizing = false; titleText.fontSize = 28;
-            float titleHeight = Mathf.Clamp(titleText.GetPreferredValues(titleText.text,width,999).y+8,38,90);
+            titleText.enableAutoSizing = false; titleText.fontSize = 24;
+            float titleHeight = Mathf.Clamp(titleText.GetPreferredValues(titleText.text,width,999).y+8,32,76);
             float titleTop = height-54;
             SidebarRegion(titleText.rectTransform,.06f,.94f,titleTop-titleHeight,titleTop);
-            titleText.enableAutoSizing = true; titleText.fontSizeMin = 24; titleText.fontSizeMax = 28;
-            float errorHeight = Mathf.Clamp(height*.19f,112,154), errorTop = 16+errorHeight;
+            titleText.enableAutoSizing = true; titleText.fontSizeMin = 20; titleText.fontSizeMax = 24;
+            float errorHeight = Mathf.Clamp(height*.17f,112,128), errorTop = 16+errorHeight;
             SidebarRegion(feedbackText.rectTransform,.06f,.94f,16,errorTop);
+            feedbackText.enableAutoSizing = true; feedbackText.fontSizeMin = 18; feedbackText.fontSizeMax = 20;
             float taskTop = titleTop-titleHeight-12;
-            objectiveText.enableAutoSizing = false; objectiveText.fontSize = 22;
+            objectiveText.enableAutoSizing = false; objectiveText.fontSize = 18;
             float taskHeight = Mathf.Min(objectiveText.GetPreferredValues(objectiveText.text,width,999).y+8,
                 Mathf.Max(60,taskTop-errorTop-154));
             SidebarRegion(objectiveText.rectTransform,.06f,.94f,taskTop-taskHeight,taskTop);
-            objectiveText.enableAutoSizing = true; objectiveText.fontSizeMin = 18; objectiveText.fontSizeMax = 22;
+            objectiveText.enableAutoSizing = true; objectiveText.fontSizeMin = 16; objectiveText.fontSizeMax = 18;
             float bookBottom = errorTop+12, bookTop = taskTop-taskHeight-12;
             var button = openGrimoireButton.GetComponent<RectTransform>();
             SidebarRegion(button,.10f,.90f,bookBottom,bookTop);
-            float iconSize = Mathf.Max(20,Mathf.Min(button.rect.width*.80f,(bookTop-bookBottom-48)/1.22f));
+            float iconSize = Mathf.Max(20,Mathf.Min(button.rect.width*.92f,(bookTop-bookBottom-48)/1.22f));
             Vector2 center = new Vector2(0,48+iconSize*.61f);
             var icon = button.Find("GrimoireBookIcon") as RectTransform;
             if(icon != null) {
@@ -51,7 +52,7 @@ namespace PrograMago.UnityIntegration
             }
             TMP_Text label = openGrimoireButton.GetComponentInChildren<TMP_Text>();
             SidebarRegion(label.rectTransform,0,1,0,42);
-            label.enableAutoSizing = true; label.fontSizeMin = 18; label.fontSizeMax = 26;
+            label.enableAutoSizing = true; label.fontSizeMin = 18; label.fontSizeMax = 22;
         }
 
         private static void SidebarRegion(RectTransform rect, float left, float right, float bottom, float top)
