@@ -1209,6 +1209,86 @@ namespace PrograMago.Tests.Integration
             yield return null;
             Assert.That(GameAudio.Instance.GetComponentsInChildren<AudioSource>().Any(s=>!s.loop && s.isPlaying && s.clip.name=="MapStep"),Is.True);
         }
+        private void Impact(GameObject actor, float direction)
+        {
+            var method=typeof(GameplayBootstrapper).GetMethod("PlayCombatImpact",Private);
+            Assert.That(method,Is.Not.Null,"O acerto precisa de uma reação visual além do flash.");
+            method.Invoke(game,new object[]{actor,direction});
+        }
+
+        [UnityTest] public IEnumerator AttackImpact_RecoilsBothSidesAndRestoresTheirPose()
+        {
+            var enemy=PrepareActors(); yield return null;
+            var wizard=(GameObject)typeof(GameplayBootstrapper).GetField("wizardInstance",Private).GetValue(game);
+            foreach(var actor in new[]{enemy,wizard}) {
+                Vector3 position=actor.transform.position, scale=actor.transform.localScale;
+                float direction=actor==wizard?-1:1;
+                Impact(actor,direction);
+                yield return new WaitForEndOfFrame();
+                Assert.That((actor.transform.position.x-position.x)*direction,Is.GreaterThan(0));
+                Assert.That(actor.transform.localScale.y,Is.LessThan(scale.y));
+                Assert.That(actor.transform.localScale.x,Is.GreaterThan(scale.x));
+                yield return new WaitForSecondsRealtime(.3f);
+                Assert.That(Vector3.Distance(actor.transform.position,position),Is.LessThan(.001f));
+                Assert.That(Vector3.Distance(actor.transform.localScale,scale),Is.LessThan(.001f));
+            }
+        }
+
+        [UnityTest] public IEnumerator AttackImpact_RepeatedHitsAndClearDoNotAccumulateOffsets()
+        {
+            var enemy=PrepareActors(); yield return null;
+            Vector3 position=enemy.transform.position, scale=enemy.transform.localScale;
+            for(int i=0;i<4;i++) {
+                Impact(enemy,1);
+                yield return new WaitForEndOfFrame();
+                Assert.That(enemy.transform.position.x-position.x,Is.LessThan(.2f));
+            }
+            typeof(GameplayBootstrapper).GetMethod("ClearCombatPresentation",Private).Invoke(game,null);
+            Assert.That(Vector3.Distance(enemy.transform.position,position),Is.LessThan(.001f));
+            Assert.That(enemy.transform.localScale,Is.EqualTo(scale));
+        }
+
+        [UnityTest] public IEnumerator AttackImpact_PauseFreezesReactionUntilResume()
+        {
+            var enemy=PrepareActors(); yield return null;
+            var engine=new CombatEngine(new CombatWizard(10,4,5,3,3,CombatElement.Neutral),
+                new[]{new EnemyState("golem","Golem de Gelo",12,"gelo")});
+            engine.Pause();
+            typeof(GameplayBootstrapper).GetField("combat",Private).SetValue(game,engine);
+            Impact(enemy,1);
+            yield return new WaitForEndOfFrame();
+            Vector3 scale=enemy.transform.localScale, position=enemy.transform.position;
+            yield return new WaitForSecondsRealtime(.3f);
+            yield return new WaitForEndOfFrame();
+            Assert.That(enemy.transform.localScale,Is.EqualTo(scale));
+            Assert.That(Vector3.Distance(enemy.transform.position,position),Is.LessThan(.001f));
+            engine.Resume();
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.That(enemy.transform.localScale.y,Is.GreaterThan(scale.y));
+        }
+
+        [UnityTest] public IEnumerator AttackImpact_OnlyEffectiveProjectileArrivalTriggersReaction()
+        {
+            PrepareActors(); yield return null;
+            var wizard=(GameObject)typeof(GameplayBootstrapper).GetField("wizardInstance",Private).GetValue(game);
+            var reactions=(System.Collections.IDictionary)typeof(GameplayBootstrapper).GetField("hitReactions",Private).GetValue(game);
+            var launch=typeof(GameplayBootstrapper).GetMethod("LaunchCombatProjectile",Private);
+            var constructor=typeof(CombatEvent).GetConstructors(Private).Single();
+            foreach(var kind in new[]{CombatEventKind.Ineffective,CombatEventKind.Hit}) {
+                var step=constructor.Invoke(new object[]{0,"golem",kind,"Mago",CombatElement.Neutral,4,0,-1});
+                launch.Invoke(game,new[]{step});
+                yield return new WaitForSecondsRealtime(.2f);
+                Assert.That(reactions.Count,Is.Zero,"A reação não pode antecipar a chegada da magia.");
+                float deadline=Time.unscaledTime+1;
+                while(Time.unscaledTime<deadline && reactions.Count==0 &&
+                    Object.FindObjectsByType<CombatProjectileView>(FindObjectsSortMode.None).Length>0) yield return null;
+                if(kind==CombatEventKind.Hit) {
+                    Assert.That(reactions.Contains(wizard),Is.True,"O alvo deve reagir no momento do acerto.");
+                } else Assert.That(reactions.Count,Is.Zero,"Magia ineficaz não representa dano recebido.");
+                yield return new WaitForSecondsRealtime(.4f);
+            }
+        }
+
         [UnityTest] public IEnumerator WizardDamageIsRedEvenForNeutralDamage()
         {
             PrepareActors(); var wizard=(GameObject)typeof(GameplayBootstrapper).GetField("wizardInstance",Private).GetValue(game);

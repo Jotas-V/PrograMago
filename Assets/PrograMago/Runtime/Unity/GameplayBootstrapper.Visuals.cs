@@ -15,6 +15,74 @@ namespace PrograMago.UnityIntegration
         private readonly Queue<CombatEvent> pendingWizardCasts = new Queue<CombatEvent>();
         private readonly Dictionary<string, int> pendingEnemyImpacts = new Dictionary<string, int>();
         private int presentationGeneration;
+        private sealed class HitReaction
+        {
+            public GameObject Actor;
+            public float Elapsed, Direction, Distance;
+            public Vector3 Position, Scale;
+            public bool Applied;
+
+            public void Restore()
+            {
+                if (Applied && Actor != null) {
+                    Actor.transform.position = Position;
+                    Actor.transform.localScale = Scale;
+                }
+                Applied = false;
+            }
+        }
+        private readonly Dictionary<GameObject, HitReaction> hitReactions = new Dictionary<GameObject, HitReaction>();
+        private readonly List<GameObject> finishedHitReactions = new List<GameObject>();
+        private const float HitReactionDuration = .18f;
+
+        private void PlayCombatImpact(GameObject actor, float direction)
+        {
+            if (actor == null || !actor.activeInHierarchy) return;
+            var sprite = actor.GetComponentInChildren<SpriteRenderer>();
+            if (sprite == null) return;
+            if (hitReactions.TryGetValue(actor, out var previous)) previous.Restore();
+            float cellWidth = arenaWorldRect.width / CombatEngine.CellCount;
+            hitReactions[actor] = new HitReaction {
+                Actor = actor, Direction = direction < 0 ? -1 : 1,
+                Distance = Mathf.Min(sprite.bounds.size.y * .08f, cellWidth * .12f)
+            };
+        }
+
+        private void RestoreCombatImpacts()
+        {
+            foreach (var reaction in hitReactions.Values) reaction.Restore();
+        }
+
+        private void UpdateCombatImpacts()
+        {
+            finishedHitReactions.Clear();
+            foreach (var pair in hitReactions) {
+                var reaction = pair.Value;
+                if (reaction.Actor == null || !reaction.Actor.activeInHierarchy || reaction.Elapsed >= HitReactionDuration) {
+                    finishedHitReactions.Add(pair.Key); continue;
+                }
+                var actor = reaction.Actor.transform;
+                reaction.Position = actor.position; reaction.Scale = actor.localScale;
+                float strength = Mathf.Pow(1f - reaction.Elapsed / HitReactionDuration, 2);
+                var feet = actor.Find("CombatFootAnchor");
+                var sprite = actor.GetComponentInChildren<SpriteRenderer>();
+                float ground = feet != null ? feet.position.y : sprite.bounds.min.y;
+                actor.localScale = Vector3.Scale(reaction.Scale, new Vector3(1f + .06f * strength, 1f - .09f * strength, 1));
+                float compressedGround = feet != null ? feet.position.y : sprite.bounds.min.y;
+                actor.position += new Vector3(reaction.Direction * reaction.Distance * strength, ground - compressedGround, 0);
+                reaction.Applied = true;
+                if (combat == null || !combat.IsPaused) reaction.Elapsed += Time.unscaledDeltaTime;
+            }
+            foreach (var actor in finishedHitReactions) hitReactions.Remove(actor);
+        }
+
+        private void ClearCombatImpacts()
+        {
+            RestoreCombatImpacts();
+            hitReactions.Clear();
+        }
+
+        private void OnDisable() => ClearCombatImpacts();
         private Coroutine wizardCastRoutine;
         private bool wizardCastActive;
         private string wizardPresentedCastForm;
@@ -24,7 +92,7 @@ namespace PrograMago.UnityIntegration
             : CharacterAnimationSpeed;
         private float nextTraceTime;
         private bool HasCombatVisuals => wizardCastRoutine != null || pendingWizardCasts.Count > 0 ||
-            projectiles.Exists(item => item != null) ||
+            projectiles.Exists(item => item != null) || hitReactions.Count > 0 ||
             movingActors.Count > 0 || IsAttackPlaying(wizardInstance) || enemyMarkers.Exists(IsAttackPlaying);
 
         private static bool IsAttackPlaying(GameObject actor)
@@ -136,7 +204,10 @@ namespace PrograMago.UnityIntegration
                 }, () =>
                 {
                     if (generation != presentationGeneration || step.Kind != CombatEventKind.Hit) return;
-                    if (target != null) FlashCombatTarget(target.gameObject, step.Element);
+                    if (target != null) {
+                        FlashCombatTarget(target.gameObject, step.Element);
+                        PlayCombatImpact(target.gameObject, target.position.x - (source != null ? source.position.x : target.position.x));
+                    }
                     GameAudio.Play(GameSound.Damage);
                 });
             projectiles.Add(projectile);
@@ -199,6 +270,7 @@ namespace PrograMago.UnityIntegration
 
         private void ClearCombatPresentation()
         {
+            ClearCombatImpacts();
             presentationGeneration++;
             if (wizardCastRoutine != null) StopCoroutine(wizardCastRoutine);
             wizardCastRoutine = null;

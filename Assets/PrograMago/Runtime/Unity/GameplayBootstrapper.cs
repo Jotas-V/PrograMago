@@ -294,6 +294,7 @@ namespace PrograMago.UnityIntegration
 
         private void Update()
         {
+            RestoreCombatImpacts();
             if (learningFlowPresenter == null)
             {
                 return;
@@ -333,6 +334,7 @@ namespace PrograMago.UnityIntegration
             PositionWizardSpawnPoint();
             PositionCombatActors();
             UpdateSpectralWizardIdle();
+            UpdateCombatImpacts();
         }
 
         public void ShowError(Diagnostic diagnostic)
