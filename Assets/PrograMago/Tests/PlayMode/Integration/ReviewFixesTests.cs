@@ -139,6 +139,29 @@ namespace PrograMago.Tests.Integration
             Assert.That(ParticleCount(), Is.GreaterThan(0));
         }
 
+        [UnityTest] public IEnumerator ElementalNames_ParticlesSurroundEveryElementOnAllFourSides()
+        {
+            foreach (string name in new[] { "Piromante", "Eletromante", "Hidromante" })
+            {
+                Load("perimeter-" + name, "\n    " + name + "\n");
+                yield return null; yield return null;
+                for (int sample = 0; sample < 4; sample++)
+                {
+                    TMP_TextInfo info = input.textComponent.textInfo;
+                    var first = info.characterInfo.Take(info.characterCount).Single(c => c.index == 5);
+                    var last = info.characterInfo.Take(info.characterCount).Single(c => c.index == 5 + name.Length - 1);
+                    var graphic = (UnityEngine.UI.MaskableGraphic)ElementalParticles();
+                    Bounds bounds = graphic.canvasRenderer.GetMesh().bounds;
+                    Assert.That(bounds.min.y, Is.LessThan(first.descender), name + " precisa de partículas abaixo.");
+                    Assert.That(bounds.max.y, Is.GreaterThan(first.ascender), name + " precisa de partículas acima.");
+                    Assert.That(bounds.min.x, Is.LessThan(first.bottomLeft.x), name + " precisa de partículas à esquerda.");
+                    Assert.That(bounds.max.x, Is.GreaterThan(last.topRight.x), name + " precisa de partículas à direita.");
+                    Assert.That(ParticleCount(), Is.EqualTo(4));
+                    yield return new WaitForSecondsRealtime(.12f);
+                }
+            }
+        }
+
         [UnityTest] public IEnumerator ElementalNames_CompletingNameCoexistsWithPopAndUndoRemovesEffects()
         {
             yield return FocusCode("Piromant¦"); TypeCharacter('e', KeyCode.E);

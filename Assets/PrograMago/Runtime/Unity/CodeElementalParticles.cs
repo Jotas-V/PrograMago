@@ -130,14 +130,14 @@ namespace PrograMago.UnityIntegration
                         end++;
                         right = info.characterInfo[end].topRight.x;
                     }
-                    Emit(element, left, right, top, glyph.index);
+                    Emit(element, left, right, top, glyph.descender, glyph.index);
                     i = end;
                 }
             }
             if (previous != 0 || ActiveParticleCount != 0) SetVerticesDirty();
         }
 
-        private void Emit(CodeNameElement element, float left, float right, float top, int seed)
+        private void Emit(CodeNameElement element, float left, float right, float top, float bottom, int seed)
         {
             float size = Mathf.Max(1.8f, source.fontSize * .07f);
             for (int i = 0; i < 4 && ActiveParticleCount < particles.Length; i++)
@@ -150,10 +150,31 @@ namespace PrograMago.UnityIntegration
                     ? Mathf.Lerp(45, 230, Mathf.Pow(Mathf.Max(0, Mathf.Sin(phase * Mathf.PI * 4)), 2))
                     : Mathf.Lerp(220, 20, phase));
                 float rise = element == CodeNameElement.Water ? 1 - phase : phase;
+                float drift = Mathf.Sin(phase * 5 + seed) * size * .3f;
+                Vector2 position;
+                switch (i)
+                {
+                    case 0:
+                        position = new Vector2(Mathf.Lerp(left, right, horizontal) + drift,
+                            top + size * (.25f + rise * 1.5f));
+                        break;
+                    case 1:
+                        position = new Vector2(right + size * 1.8f + drift,
+                            Mathf.Lerp(bottom, top, horizontal));
+                        break;
+                    case 2:
+                        // Leave room for the entire flame/bolt/drop below the word.
+                        position = new Vector2(Mathf.Lerp(left, right, horizontal) + drift,
+                            bottom - size * 4.3f + size * rise * .4f);
+                        break;
+                    default:
+                        position = new Vector2(left - size * 1.8f + drift,
+                            Mathf.Lerp(bottom, top, horizontal));
+                        break;
+                }
                 particles[ActiveParticleCount++] = new Particle {
                     Element = element, Size = size * Mathf.Lerp(1.1f, .55f, phase), Color = color,
-                    Position = new Vector2(Mathf.Lerp(left, right, horizontal) + Mathf.Sin(phase * 5 + seed) * size,
-                        top + size * (.25f + rise * 1.5f))
+                    Position = position
                 };
             }
         }
