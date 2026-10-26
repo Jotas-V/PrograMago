@@ -1209,6 +1209,84 @@ namespace PrograMago.Tests.Integration
             yield return null;
             Assert.That(GameAudio.Instance.GetComponentsInChildren<AudioSource>().Any(s=>!s.loop && s.isPlaying && s.clip.name=="MapStep"),Is.True);
         }
+        private Component HealthBar(int index)
+        {
+            var field=typeof(GameplayBootstrapper).GetField("actorHealthBars",Private);
+            Assert.That(field,Is.Not.Null,"As barras precisam estar preparadas na cena.");
+            var bars=(Array)field.GetValue(game);
+            Assert.That(bars.Length,Is.EqualTo(CombatEngine.CellCount));
+            var bar=bars.GetValue(index) as Component;
+            Assert.That(bar,Is.Not.Null);
+            return bar;
+        }
+        private T BarValue<T>(Component bar,string name) => (T)bar.GetType().GetProperty(name).GetValue(bar);
+
+        [UnityTest] public IEnumerator HealthBars_FollowBothActorsAboveTheirHeadsWithReadableValues()
+        {
+            var enemy=PrepareActors(); yield return null;
+            foreach(int index in new[]{0,1}) {
+                var bar=HealthBar(index);
+                Assert.That(bar.gameObject.activeInHierarchy,Is.True);
+                var actor=BarValue<GameObject>(bar,"Target");
+                Assert.That(actor,Is.Not.Null);
+                Assert.That(bar.GetComponentInChildren<TMP_Text>().text,Is.EqualTo(index==0?"10/10":"12/12"));
+                var rect=(RectTransform)bar.transform;
+                var camera=(Camera)typeof(GameplayBootstrapper).GetField("arenaCamera",Private).GetValue(game);
+                var head=actor.transform.Find("CombatHeadAnchor");
+                float headY=head!=null?head.position.y:actor.GetComponent<SpriteRenderer>().bounds.max.y;
+                Assert.That(WorldRect(rect).yMin,Is.GreaterThan(camera.WorldToScreenPoint(new Vector3(actor.transform.position.x,headY,0)).y));
+                if(index==0) Assert.That(WorldRect(rect).yMax,Is.LessThan(WorldRect(GameObject.Find("MagoStatusCard").GetComponent<RectTransform>()).yMin),
+                    "A barra do mago não pode encostar no cartão de atributos.");
+                Vector2 position=rect.anchoredPosition;
+                yield return new WaitForSecondsRealtime(.15f);
+                Assert.That(Vector2.Distance(rect.anchoredPosition,position),Is.LessThan(1f),"Repouso não deve fazer a barra pular.");
+                Assert.That(bar.GetComponentsInChildren<Graphic>(true).All(graphic=>!graphic.raycastTarget),Is.True);
+            }
+        }
+
+        [UnityTest] public IEnumerator HealthBars_DamageWaitsForImpactAndLeavesAnimatedTrail()
+        {
+            PrepareActors(); yield return null;
+            var bar=HealthBar(1);
+            var constructor=typeof(CombatEvent).GetConstructors(Private).Single();
+            var step=constructor.Invoke(new object[]{0,"Mago",CombatEventKind.Hit,"golem",CombatElement.Fire,4,15,-1});
+            typeof(GameplayBootstrapper).GetMethod("LaunchCombatProjectile",Private).Invoke(game,new[]{step});
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(BarValue<int>(bar,"CurrentLife"),Is.EqualTo(12));
+            float deadline=Time.unscaledTime+1;
+            while(BarValue<int>(bar,"CurrentLife")==12 && Time.unscaledTime<deadline)yield return null;
+            Assert.That(BarValue<int>(bar,"CurrentLife"),Is.EqualTo(8));
+            Assert.That(BarValue<float>(bar,"TrailFraction"),Is.GreaterThan(BarValue<float>(bar,"FillFraction")));
+            yield return new WaitForSecondsRealtime(.6f);
+            Assert.That(BarValue<float>(bar,"TrailFraction"),Is.EqualTo(BarValue<float>(bar,"FillFraction")).Within(.001f));
+            game.Reset(); yield return null;
+            Assert.That(bar.gameObject.activeInHierarchy,Is.False);
+            Assert.That(HealthBar(0).gameObject.activeInHierarchy,Is.False);
+        }
+
+        [UnityTest] public IEnumerator HealthBars_PauseFreezesTrailAndRetryRestoresLife()
+        {
+            PrepareActors(); yield return null;
+            var engine=new CombatEngine(new CombatWizard(10,4,5,3,3,CombatElement.Neutral),
+                new[]{new EnemyState("golem","Golem de Gelo",12,"gelo")});
+            engine.Pause();
+            typeof(GameplayBootstrapper).GetField("combat",Private).SetValue(game,engine);
+            var bar=HealthBar(0);
+            bar.GetType().GetMethod("SetHealth").Invoke(bar,new object[]{6,10,true});
+            float trail=BarValue<float>(bar,"TrailFraction");
+            yield return new WaitForSecondsRealtime(.4f);
+            Assert.That(BarValue<float>(bar,"TrailFraction"),Is.EqualTo(trail));
+            engine.Resume();
+            yield return new WaitForSecondsRealtime(.6f);
+            Assert.That(BarValue<float>(bar,"TrailFraction"),Is.EqualTo(.6f).Within(.001f));
+            engine.ApplyDamage(10);
+            typeof(GameplayBootstrapper).GetMethod("RetryCombat",Private).Invoke(game,null);
+            yield return null;
+            Assert.That(BarValue<int>(bar,"CurrentLife"),Is.EqualTo(10));
+            Assert.That(BarValue<float>(bar,"FillFraction"),Is.EqualTo(1));
+            Assert.That(BarValue<float>(bar,"TrailFraction"),Is.EqualTo(1));
+        }
+
         private void Impact(GameObject actor, float direction)
         {
             var method=typeof(GameplayBootstrapper).GetMethod("PlayCombatImpact",Private);

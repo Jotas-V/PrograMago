@@ -526,6 +526,8 @@ namespace PrograMago.Tests.Integration
         public IEnumerator FinalEncounterBalance_InvalidSubmissionsAccumulateDamageAndRetryRestoresLife()
         {
             PrepareFinalBalanceLesson();
+            var healthBars=(ActorHealthBar[])typeof(GameplayBootstrapper).GetField("actorHealthBars",
+                BindingFlags.Instance | BindingFlags.NonPublic).GetValue(bootstrapper);
             string original = codeInput.text;
             codeInput.text = original.Replace("else { ativo = mago; }", "");
             string invalid = codeInput.text;
@@ -536,12 +538,14 @@ namespace PrograMago.Tests.Integration
                 Assert.That(FindSceneComponent<TMP_Text>("MagoStatsText").text,
                     Does.Contain("Vida: " + (10 - attempt * 2) + "/10"));
                 Assert.That(feedbackText.text, Does.Contain("2").And.Contain("vida"));
+                Assert.That(healthBars[0].CurrentLife,Is.EqualTo(10-attempt*2));
             }
             Assert.That(FindSceneObject("CombatDefeatOverlay").activeSelf, Is.True);
             FindSceneComponent<Button>("RetryCombatButton").onClick.Invoke();
             Assert.That(FindSceneObject("CombatDefeatOverlay").activeSelf, Is.False);
             Assert.That(codeInput.text, Is.EqualTo(invalid));
             Assert.That(FindSceneComponent<TMP_Text>("MagoStatsText").text, Does.Contain("Vida: 10/10"));
+            Assert.That(healthBars[0].CurrentLife,Is.EqualTo(10),"A barra também precisa recuperar a vida ao tentar novamente.");
             codeInput.text = original;
             battleButton.onClick.Invoke();
             var engine = (CombatEngine)typeof(GameplayBootstrapper).GetField("combat",
@@ -613,7 +617,12 @@ namespace PrograMago.Tests.Integration
             var engine = (CombatEngine)typeof(GameplayBootstrapper).GetField("combat", flags).GetValue(bootstrapper);
             Assert.That(engine, Is.Not.Null, feedbackText.text);
             Assert.That(engine.WizardLife, Is.EqualTo(8));
+            engine.Pause();
             yield return null;
+            var bars=(ActorHealthBar[])typeof(GameplayBootstrapper).GetField("actorHealthBars",flags).GetValue(bootstrapper);
+            Assert.That(bars[0].CurrentLife,Is.EqualTo(engine.WizardLife));
+            Assert.That(bars[0].MaximumLife,Is.EqualTo(bootstrapper.CurrentMago.Vida),
+                "O máximo da barra deve seguir o atributo vida da instância atual.");
         }
 
         [UnityTest]
@@ -778,6 +787,20 @@ namespace PrograMago.Tests.Integration
             Assert.That(bootstrapper.CurrentMago, Is.Null);
             Assert.That(wizardSpawnPoint.childCount, Is.Zero);
         }
+        [UnityTest]
+        public IEnumerator HealthBars_UseTheLifeAttributeFromEachObjectInstance()
+        {
+            foreach(int life in new[]{3,5,11}) {
+                PrepareCombatMago(life,1,1,1,1);
+                yield return null;
+                var bars=(ActorHealthBar[])typeof(GameplayBootstrapper).GetField("actorHealthBars",
+                    BindingFlags.Instance|BindingFlags.NonPublic).GetValue(bootstrapper);
+                Assert.That(bars[0].CurrentLife,Is.EqualTo(life));
+                Assert.That(bars[0].MaximumLife,Is.EqualTo(life));
+                Assert.That(bars[0].GetComponentInChildren<TMP_Text>().text,Is.EqualTo($"{life}/{life}"));
+            }
+        }
+
         private void PrepareCombatMago(int life, int damage, int range,
             int initiative, int attackSpeed)
         {

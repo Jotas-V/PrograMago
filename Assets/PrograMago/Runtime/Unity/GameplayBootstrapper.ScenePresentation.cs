@@ -75,6 +75,7 @@ namespace PrograMago.UnityIntegration
             PrepareIntroductionPresentation();
             LoadTCC40Visuals();
             ApplyTCC40PresentationArt();
+            PrepareHealthBars();
             // The book deliberately overrides the generic button theme with a transparent hit area.
             PrepareGrimoirePresentation();
             EnsureDefeatModal();

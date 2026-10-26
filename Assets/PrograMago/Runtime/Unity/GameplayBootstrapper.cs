@@ -334,6 +334,7 @@ namespace PrograMago.UnityIntegration
             PositionWizardSpawnPoint();
             PositionCombatActors();
             UpdateSpectralWizardIdle();
+            UpdateActorHealthBars();
             UpdateCombatImpacts();
         }
 
@@ -913,6 +914,7 @@ namespace PrograMago.UnityIntegration
                 RenderWizard();
                 feedbackText.color = new Color32(40, 82, 100, 255);
                 feedbackText.text = "Nova tentativa — corrija o código e clique em Batalhar.";
+                ResetActorHealthBars();
                 SaveProgress();
                 return;
             }

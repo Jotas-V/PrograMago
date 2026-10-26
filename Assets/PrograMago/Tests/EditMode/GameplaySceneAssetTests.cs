@@ -48,6 +48,25 @@ namespace PrograMago.Tests.UnityIntegration
         }
 
         [Test]
+        public void Scene_HealthBarsAreSavedAndAuthoringDoesNotDuplicateThem()
+        {
+            var owner=FindBehaviourWithProperty("codeInput");
+            var property=new SerializedObject(owner).FindProperty("actorHealthBars");
+            Assert.That(property,Is.Not.Null);
+            Assert.That(property.arraySize,Is.EqualTo(16));
+            var before=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).Count();
+            owner.GetType().GetMethod("PrepareHealthBars").Invoke(owner,null);
+            var after=scene.GetRootGameObjects().SelectMany(root=>root.GetComponentsInChildren<Transform>(true)).Count();
+            Assert.That(after,Is.EqualTo(before));
+            for(int i=0;i<property.arraySize;i++) {
+                var bar=property.GetArrayElementAtIndex(i).objectReferenceValue as Component;
+                Assert.That(bar,Is.Not.Null);
+                Assert.That(bar.gameObject.activeSelf,Is.False);
+                Assert.That(bar.GetComponentsInChildren<UnityEngine.UI.Graphic>(true).All(graphic=>!graphic.raycastTarget),Is.True);
+            }
+        }
+
+        [Test]
         public void Scene_TutorialSurfaceStaysTransparentAfterPresentationRefresh()
         {
             var surface = FindSceneObject("IntroductionClickSurface");

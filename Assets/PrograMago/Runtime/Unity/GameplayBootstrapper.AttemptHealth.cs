@@ -27,6 +27,10 @@ namespace PrograMago.UnityIntegration
             if (attemptLife > 0) GameAudio.Play(GameSound.Damage);
             feedbackText.text += $"\nCódigo inválido: perdeu {damage} de vida. Vida: {attemptLife}/{attemptMaximumLife}.";
             RenderWizard();
+            if (actorHealthBars[0] != null) {
+                BindActorHealthBar(0, false);
+                actorHealthBars[0].SetHealth(attemptLife, CurrentMago != null ? CurrentMago.Vida : attemptMaximumLife, true);
+            }
             FlashCombatTarget(wizardInstance, CombatElement.Neutral);
             if (attemptLife == 0)
             {

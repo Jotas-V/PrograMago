@@ -204,6 +204,7 @@ namespace PrograMago.UnityIntegration
                 }, () =>
                 {
                     if (generation != presentationGeneration || step.Kind != CombatEventKind.Hit) return;
+                    PresentHealthDamage(step);
                     if (target != null) {
                         FlashCombatTarget(target.gameObject, step.Element);
                         PlayCombatImpact(target.gameObject, target.position.x - (source != null ? source.position.x : target.position.x));
@@ -271,6 +272,7 @@ namespace PrograMago.UnityIntegration
         private void ClearCombatPresentation()
         {
             ClearCombatImpacts();
+            ResetActorHealthBars();
             presentationGeneration++;
             if (wizardCastRoutine != null) StopCoroutine(wizardCastRoutine);
             wizardCastRoutine = null;
