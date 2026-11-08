@@ -1,0 +1,15 @@
+{
+  "name": "PrograMago.Tests.PlayMode",
+  "rootNamespace": "PrograMago.Tests",
+  "references": [
+    "PrograMago.Unity",
+    "PrograMago.Domain",
+    "PrograMago.Language",
+    "UnityEngine.UI",
+    "Unity.TextMeshPro"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false
+}

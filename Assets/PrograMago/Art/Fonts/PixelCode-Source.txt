@@ -1,0 +1,5 @@
+Pixel Code by Qwerasd — https://github.com/qwerasd205/PixelCode
+Revision: eefe4180f376b5bd9a9d3c39f1fca6956fdbb702
+Original file: dist/ttf/PixelCode.ttf
+License: SIL Open Font License 1.1 (see PixelCode-OFL.txt).
+The TMP font asset in Resources/Fonts is generated from this unmodified source.

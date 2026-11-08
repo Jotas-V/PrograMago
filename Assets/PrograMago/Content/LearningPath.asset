@@ -1,0 +1,440 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1e2f3a4b5c6478899aabbccddeeff01, type: 3}
+  m_Name: LearningPath
+  m_EditorClassIdentifier: PrograMago.Unity::PrograMago.UnityIntegration.LearningPathAsset
+  battles:
+  - id: mago-class
+    chapter: 1
+    order: 1
+    title: O nascimento do Mago
+    concept: "Classe, objeto e primeira declara\xE7\xE3o."
+    whatItIs: "Imagine uma ficha em branco que define quais informa\xE7\xF5es um
+      personagem pode ter. Ela funciona como um modelo para criar personagens.\n\nUma
+      <b>classe</b> \xE9 esse modelo: define as caracter\xEDsticas e os comportamentos
+      que objetos daquele tipo poder\xE3o ter.\n\nUm <b>objeto</b> \xE9 uma cria\xE7\xE3o
+      concreta feita a partir do modelo. Cada objeto pode ter seus pr\xF3prios valores.
+      A classe Mago poder\xE1 definir que magos t\xEAm vida e lan\xE7am magia. Um
+      mago espec\xEDfico criado a partir dela ser\xE1 um objeto, com sua pr\xF3pria
+      vida.\n\nHoje vamos declarar apenas o modelo, com o corpo vazio. Nas pr\xF3ximas
+      fases, adicionaremos informa\xE7\xF5es, criaremos um objeto e ensinaremos esse
+      mago a agir."
+    purpose: "Classes organizam o c\xF3digo. Um mesmo modelo pode dar origem a v\xE1rios
+      objetos: dois magos podem compartilhar os mesmos tipos de caracter\xEDsticas,
+      mas ter quantidades diferentes de vida."
+    usageExample: "Uma classe em outro contexto:\n\n<noparse>public class Livro {\n}</noparse>\n\n<b>public</b>:
+      permite que outras partes do programa acessem a classe.\n<b>class</b>: declara
+      uma classe.\n<b>Livro</b>: nome do modelo.\n<b>Chaves</b>: delimitam o corpo
+      onde escreveremos suas caracter\xEDsticas e comportamentos.\n\nIsso declara
+      o modelo Livro; ainda n\xE3o cria um livro espec\xEDfico. Adapte a estrutura
+      ao nome pedido na tarefa."
+    gameEffect: "Validar a declara\xE7\xE3o apresenta o Mago na arena. Voc\xEA ainda
+      n\xE3o precisa escrever atributos nem criar uma inst\xE2ncia."
+    task: "1. No bloco Mago, declare uma classe p\xFAblica chamada <b>Mago</b>, com
+      M mai\xFAsculo.\n2. Abra e feche seu corpo com chaves; deixe-o vazio.\n3. Clique
+      em <b>Validar c\xF3digo</b>."
+    hints:
+    - "Uma classe \xE9 o modelo dos objetos. Comece declarando o modelo chamado Mago."
+    - Escreva no bloco Mago. Nesta fase, o corpo da classe deve ficar vazio.
+    - "Use public antes de class, respeite a letra mai\xFAscula de Mago e abra e
+      feche as chaves."
+    - "Exemplo parcial: public class Mago \u2014 complete a declara\xE7\xE3o com
+      as chaves do corpo vazio."
+    criterion: 0
+    completionMode: 1
+    victoryTitle: Classe Mago declarada!
+    victoryAchievement: "Voc\xEA criou o modelo Mago, com uma declara\xE7\xE3o p\xFAblica
+      e um corpo delimitado por chaves."
+    victoryReview: "A classe define o modelo; ainda n\xE3o h\xE1 um objeto nem combate.
+      Na pr\xF3xima fase, voc\xEA adicionar\xE1 os atributos que descrevem o estado
+      do Mago.\n\nReleia esta li\xE7\xE3o no Grim\xF3rio do Mago."
+  - id: mago-private-state
+    chapter: 1
+    order: 2
+    title: Estado protegido
+    concept: Atributos, tipos de dados e encapsulamento.
+    whatItIs: "Um objeto precisa guardar informa\xE7\xF5es. Essas informa\xE7\xF5es
+      s\xE3o seus <b>atributos</b>: um livro tem uma quantidade de p\xE1ginas; um
+      mago tem vida e dano.\n\nO <b>tipo</b> diz qual esp\xE9cie de valor o atributo
+      aceita. Usaremos int para n\xFAmeros inteiros. O nome identifica a informa\xE7\xE3o.\n\n<b>private</b>
+      restringe o acesso direto ao atributo \xE0 pr\xF3pria classe. Essa prote\xE7\xE3o
+      \xE9 parte do encapsulamento. M\xE9todos da classe poder\xE3o oferecer formas
+      controladas de consultar e alterar esses dados; vamos aprender isso depois."
+    purpose: "Guardar o estado dentro da classe aproxima o c\xF3digo do personagem
+      representado. Proteger esse estado ajuda a concentrar sua manipula\xE7\xE3o
+      nos comportamentos do pr\xF3prio objeto."
+    usageExample: "Trecho dentro de uma classe Livro:\n\n<noparse>private int paginas;</noparse>\n\nprivate
+      \xE9 o acesso; int \xE9 o tipo; paginas \xE9 o nome. O ponto e v\xEDrgula encerra
+      a declara\xE7\xE3o.\n\nO atributo fica dentro das chaves da classe. Esse trecho
+      n\xE3o cria um livro nem escolhe seu n\xFAmero de p\xE1ginas."
+    gameEffect: "Os cinco atributos descrever\xE3o as capacidades do Mago. A distribui\xE7\xE3o
+      de pontos ser\xE1 escolhida na pr\xF3xima fase."
+    task: "1. Dentro da classe Mago, declare cinco atributos com acesso privado e
+      tipo int.\n2. Use os nomes <b>vida, dano, alcance, iniciativa e velocidadeAtaque</b>.\n3.
+      Declare cada atributo uma \xFAnica vez e preserve a classe.\n4. Clique em <b>Validar
+      c\xF3digo</b>."
+    hints:
+    - "Os atributos guardam o estado do Mago. private protege esses dados e int guarda
+      n\xFAmeros inteiros."
+    - Declare os cinco atributos dentro das chaves de Mago, sem criar outra classe.
+    - "Use vida, dano, alcance, iniciativa e velocidadeAtaque. Cada declara\xE7\xE3o
+      precisa de private, int e ; ao final."
+    - 'Exemplo parcial: private int vida; Use a mesma estrutura para os outros quatro
+      atributos.'
+    criterion: 1
+    completionMode: 1
+    victoryTitle: Estado protegido!
+    victoryAchievement: "Voc\xEA declarou vida, dano, alcance, iniciativa e velocidadeAtaque
+      como atributos inteiros e privados de Mago."
+    victoryReview: "Os atributos guardam o estado de cada objeto. private restringe
+      o acesso direto \xE0 pr\xF3pria classe. A seguir, o construtor receber\xE1
+      os valores iniciais do Mago.\n\nReleia esta li\xE7\xE3o no Grim\xF3rio do Mago."
+  - id: mago-constructor-object
+    chapter: 1
+    order: 3
+    title: Dando vida ao Mago
+    concept: "Construtor, par\xE2metros, this e cria\xE7\xE3o de um objeto."
+    whatItIs: "O <b>construtor</b> prepara o estado inicial de um objeto. Ele tem
+      o mesmo nome da classe e n\xE3o declara um tipo de retorno.\n\nOs <b>par\xE2metros</b>
+      recebem os valores usados nessa prepara\xE7\xE3o. Dentro do construtor, atribu\xEDmos
+      esses valores aos atributos. Quando atributo e par\xE2metro t\xEAm o mesmo
+      nome, <b>this</b> identifica o atributo daquele objeto.\n\nDeclarar o construtor
+      define como criar objetos. Usar <b>new</b> faz a cria\xE7\xE3o de uma inst\xE2ncia
+      concreta. Os argumentos fornecidos devem seguir a ordem dos par\xE2metros do
+      construtor."
+    purpose: Uma classe pode criar objetos com estados diferentes. O construtor permite
+      escolher esses valores no momento em que cada objeto nasce.
+    usageExample: "Trecho dentro de Livro, que j\xE1 tem o atributo paginas:\n\n<noparse>public
+      Livro(int paginas) {\n    this.paginas = paginas;\n}</noparse>\n\nO lado esquerdo
+      \xE9 o atributo; o direito \xE9 o valor recebido.\n\nCria\xE7\xE3o de um objeto
+      no exerc\xEDcio:\n<noparse>Livro diario = new Livro(80);</noparse>\n\ndiario
+      identifica o objeto; 80 \xE9 o argumento enviado ao construtor. No editor do
+      jogo, as inst\xE2ncias ficam fora das classes."
+    gameEffect: "Cada atributo do Mago deve ficar entre 1 e 15. A soma dos cinco
+      n\xE3o pode ultrapassar 25 pontos. Escolha sua distribui\xE7\xE3o; nenhum valor
+      isolado substitui a confer\xEAncia do total."
+    task: "1. No bloco Mago, depois dos atributos e dentro da classe, crie seu construtor
+      p\xFAblico.\n2. Receba os cinco atributos como par\xE2metros int e atribua
+      cada um ao campo correspondente usando this.\n3. Fora da classe, crie uma inst\xE2ncia
+      de Mago com cinco argumentos.\n4. Respeite os limites e a soma de 25; clique
+      em <b>Validar c\xF3digo</b>."
+    hints:
+    - O construtor recebe os valores iniciais; new cria um objeto passando esses
+      valores como argumentos.
+    - "Declare o construtor dentro de Mago. Crie a inst\xE2ncia depois da chave que
+      fecha a classe."
+    - "O construtor se chama Mago e n\xE3o tem tipo de retorno. Receba os cinco inteiros
+      e atribua cada par\xE2metro ao atributo com this."
+    - "Exemplo parcial, dentro do construtor: this.vida = vida; Complete os outros
+      atributos e crie a inst\xE2ncia fora da classe."
+    criterion: 2
+    completionMode: 1
+    victoryTitle: O Mago ganhou vida!
+    victoryAchievement: "Voc\xEA definiu o construtor e criou uma inst\xE2ncia de
+      Mago com sua distribui\xE7\xE3o de pontos."
+    victoryReview: "new cria o objeto e envia os argumentos ao construtor; this identifica
+      os atributos que recebem esses valores. Voc\xEA respeitou o limite de 25 pontos.
+      A seguir, aprender\xE1 a alterar esse estado com setters.\n\nReleia esta li\xE7\xE3o
+      no Grim\xF3rio do Mago."
+  - id: mago-setters
+    chapter: 1
+    order: 4
+    title: Ajustando o Mago com setters
+    concept: "Setters: declarar um m\xE9todo e depois cham\xE1-lo."
+    whatItIs: "Um <b>setter</b> \xE9 um m\xE9todo que altera um atributo do objeto.
+      Ele recebe o novo valor em um par\xE2metro e atualiza o campo correspondente.\n\n<b>void</b>
+      informa que esse m\xE9todo n\xE3o devolve um resultado. Alterar e consultar
+      s\xE3o responsabilidades diferentes: uma consulta ser\xE1 ensinada com o getter
+      de Inimigo.\n\nDeclarar o m\xE9todo dentro da classe ensina o objeto a fazer
+      a altera\xE7\xE3o. Chamar o m\xE9todo por uma inst\xE2ncia pede que ela fa\xE7a
+      essa altera\xE7\xE3o. O atributo pode continuar privado."
+    purpose: "Setters permitem alterar o estado por meio de um comportamento p\xFAblico
+      da pr\xF3pria classe, sem liberar acesso direto aos campos privados."
+    usageExample: "Trecho dentro de Livro, que j\xE1 possui paginas:\n\n<noparse>public
+      void setPaginas(int quantidade) {\n    this.paginas = quantidade;\n}</noparse>\n\nquantidade
+      recebe o n\xFAmero; this.paginas \xE9 o atributo.\n\nSe diario \xE9 um objeto
+      Livro, a chamada abaixo pede uma altera\xE7\xE3o:\n<noparse>diario.setPaginas(120);</noparse>\n\nDeclara\xE7\xE3o
+      e chamada ficam em lugares diferentes."
+    gameEffect: "Ajustes \xE9 opcional: use-o quando quiser redistribuir os pontos
+      antes da batalha. Os valores continuam sujeitos aos limites e \xE0 soma de
+      at\xE9 25. Preserve seu trabalho anterior para poder reutiliz\xE1-lo."
+    task: "1. Dentro de Mago, fora do construtor, crie <b>setVida, setDano, setAlcance,
+      setIniciativa e setVelocidadeAtaque</b>.\n2. Cada m\xE9todo deve ser p\xFAblico,
+      n\xE3o devolver valor e receber um int para atualizar seu atributo usando this.\n3.
+      Preserve o construtor e a inst\xE2ncia; clique em <b>Validar c\xF3digo</b>.\n4.
+      Na pr\xF3xima fase, abra <b>Ajustes</b> para usar os setters. Escreva chamadas
+      pelo nome da inst\xE2ncia criada, uma por linha, com ponto e v\xEDrgula; n\xE3o
+      copie a classe Mago para Ajustes.\n5. Cada valor deve ficar de 1 a 15 e a soma
+      dos cinco at\xE9 25 pontos. Ao aumentar um atributo, reduza outro se necess\xE1rio.\n6.
+      As chamadas em Ajustes ser\xE3o aplicadas antes da batalha. Se apagar esse
+      bloco, voltam os valores do construtor."
+    hints:
+    - "Um setter permite alterar um atributo privado por meio de um m\xE9todo p\xFAblico
+      da pr\xF3pria classe."
+    - Escreva os setters dentro de Mago, depois do construtor e fora das chaves dele.
+    - "Crie setVida, setDano, setAlcance, setIniciativa e setVelocidadeAtaque. Cada
+      um recebe um int, retorna void e altera seu pr\xF3prio atributo."
+    - 'Exemplo parcial: public void setVida(int valor) { this.vida = valor; } Crie
+      os outros setters trocando o nome e o atributo alterado.'
+    criterion: 8
+    completionMode: 1
+    victoryTitle: "Atributos ajust\xE1veis!"
+    victoryAchievement: "Voc\xEA definiu os cinco setters que permitem alterar os
+      atributos privados do Mago."
+    victoryReview: "Declarar um setter ensina o objeto a alterar um valor. Cham\xE1-lo
+      em Ajustes \xE9 opcional e mant\xE9m o limite de 25 pontos. No pr\xF3ximo desafio,
+      voc\xEA criar\xE1 um Inimigo e enfrentar\xE1 o Boneco.\n\nReleia esta li\xE7\xE3o
+      no Grim\xF3rio do Mago."
+  - id: enemy-object
+    chapter: 2
+    order: 5
+    title: Surge um inimigo
+    concept: Outra classe, dados de texto e getter.
+    whatItIs: "Agora construiremos um segundo tipo de objeto: o <b>Inimigo</b>. Ele
+      tem seu pr\xF3prio estado e seu pr\xF3prio construtor, separados de Mago.\n\n<b>String</b>
+      representa texto; int representa um n\xFAmero inteiro. Uma classe pode reunir
+      atributos de tipos diferentes.\n\nUm <b>getter</b> consulta um atributo. O
+      tipo antes do nome do m\xE9todo informa o tipo do resultado. <b>return</b>
+      devolve esse resultado a quem fez a chamada. Um getter consulta; um setter
+      altera. Como o campo \xE9 privado, outros objetos podem usar essa consulta
+      p\xFAblica."
+    purpose: "Separar Mago e Inimigo d\xE1 uma responsabilidade a cada modelo. O
+      getter permite consultar o elemento necess\xE1rio para decis\xF5es futuras
+      sem acessar o campo privado diretamente."
+    usageExample: "Trechos dentro de Livro:\n\n<noparse>private String titulo;\n\npublic
+      String getTitulo() {\n    return titulo;\n}</noparse>\n\nO m\xE9todo devolve
+      um texto j\xE1 guardado no atributo. Ele n\xE3o recebe um novo t\xEDtulo nem
+      altera o livro.\n\nAplique ao elemento do Inimigo e reutilize o racioc\xEDnio
+      de construtor aprendido na fase 3."
+    gameEffect: "O Boneco come\xE7a na casa 16 e n\xE3o anda nem ataca. O Mago come\xE7a
+      na 1 e avan\xE7a uma casa por turno at\xE9 alcan\xE7ar o alvo. Atacar se repete
+      automaticamente. Ajustes \xE9 opcional; Estrat\xE9gia ainda n\xE3o \xE9 necess\xE1ria."
+    task: "1. Em um bloco vazio, declare a classe p\xFAblica <b>Inimigo</b>. Preserve
+      Mago.\n2. Declare atributos privados: nome (String), vida (int) e elemento
+      (String).\n3. Dentro da classe, crie um construtor p\xFAblico que receba e
+      guarde esses tr\xEAs valores.\n4. Adicione <b>getElemento</b>: p\xFAblico,
+      sem par\xE2metros, retorna String e devolve elemento.\n5. Fora da classe, crie
+      o inimigo chamado <b>Boneco de Treinamento</b>, com vida <b>10</b> e elemento
+      <b>neutro</b>.\n6. Clique em <b>Batalhar</b> e derrote o Boneco."
+    hints:
+    - "Inimigo \xE9 outro modelo: seus atributos e m\xE9todos pertencem a ele. Um
+      getter devolve um dado sem alter\xE1-lo."
+    - "No bloco Inimigo, coloque atributos, construtor e getter dentro da classe.
+      Crie a inst\xE2ncia fora dela."
+    - "Declare nome e elemento como String e vida como int, todos private. O construtor
+      recebe os tr\xEAs dados; getElemento devolve elemento. Confira os valores pedidos
+      para o Boneco."
+    - "Exemplo parcial: public String getElemento() { return elemento; } Complete
+      os atributos, o construtor e a inst\xE2ncia do Inimigo."
+    criterion: 3
+    completionMode: 0
+    victoryTitle: "Advers\xE1rio derrotado!"
+    victoryAchievement: "Voc\xEA criou a classe Inimigo, instanciou o Boneco de Treinamento
+      e venceu seu primeiro combate."
+    victoryReview: "O construtor guarda nome, vida e elemento. getElemento consulta
+      esse dado privado e o devolve com return; um getter consulta, um setter altera.
+      A seguir, voc\xEA declarar\xE1 e chamar\xE1 a primeira magia.\n\nReleia esta
+      li\xE7\xE3o no Grim\xF3rio do Mago."
+  - id: first-spell-method
+    chapter: 2
+    order: 6
+    title: Primeira magia
+    concept: "M\xE9todo com par\xE2metro e chamada por um objeto."
+    whatItIs: "Um <b>m\xE9todo</b> descreve um comportamento. Os par\xE2metros informam
+      os dados ou objetos necess\xE1rios para realiz\xE1-lo.\n\nA declara\xE7\xE3o
+      pertence \xE0 classe. A chamada usa um objeto concreto, seguido de ponto, nome
+      do m\xE9todo e argumentos entre par\xEAnteses.\n\nO par\xE2metro \xE9 um nome
+      local ao m\xE9todo; o argumento \xE9 o objeto que voc\xEA envia na chamada.
+      Eles n\xE3o precisam ter o mesmo nome, mas precisam ter tipos compat\xEDveis."
+    purpose: "M\xE9todos permitem que objetos colaborem: um personagem pode realizar
+      uma a\xE7\xE3o que envolve outro objeto, sem misturar suas classes."
+    usageExample: "Trecho dentro de uma classe Bibliotecario, em um exerc\xEDcio
+      simplificado:\n\n<noparse>public void conferir(Livro item) {\n}</noparse>\n\nO
+      par\xE2metro item representa o livro recebido. Se atendente \xE9 um Bibliotecario
+      e diario \xE9 um Livro, a chamada seria:\n\n<noparse>atendente.conferir(diario);</noparse>\n\nO
+      m\xE9todo vazio \xE9 apenas um exemplo de assinatura e chamada."
+    gameEffect: "No jogo, a declara\xE7\xE3o v\xE1lida da magia habilita a a\xE7\xE3o.
+      A simula\xE7\xE3o executa o ataque ao encontrar a chamada com a inst\xE2ncia
+      do inimigo. N\xE3o \xE9 preciso programar o dano dentro do m\xE9todo nesta
+      fase."
+    task: "1. Dentro de Mago, declare um m\xE9todo p\xFAblico <b>lancarMagia</b>,
+      sem retorno, com um par\xE2metro do tipo Inimigo. Seu corpo deve ficar vazio
+      nesta atividade.\n2. Fora das classes, fa\xE7a a inst\xE2ncia do Mago chamar
+      o m\xE9todo usando a inst\xE2ncia do Boneco como argumento.\n3. Preserve o
+      c\xF3digo anterior e clique em <b>Batalhar</b>."
+    hints:
+    - "Declarar um m\xE9todo ensina uma a\xE7\xE3o ao objeto. Chamar esse m\xE9todo
+      pede que ele execute a a\xE7\xE3o."
+    - "Declare lancarMagia dentro de Mago. Escreva a chamada fora das classes, usando
+      as inst\xE2ncias criadas."
+    - "O m\xE9todo \xE9 public void e recebe Inimigo alvo. Nesta fase, deixe o corpo
+      vazio; na chamada, passe o nome da inst\xE2ncia do inimigo."
+    - "Exemplo parcial: public void lancarMagia(Inimigo alvo) { } Falta chamar esse
+      m\xE9todo pela inst\xE2ncia do Mago, passando seu inimigo."
+    criterion: 4
+    completionMode: 0
+    victoryTitle: A primeira magia funcionou!
+    victoryAchievement: "Voc\xEA declarou lancarMagia e fez o Mago chamar o m\xE9todo
+      passando o Boneco como alvo."
+    victoryReview: "O par\xE2metro Inimigo recebe o objeto enviado na chamada. O
+      corpo fica vazio nesta atividade: a simula\xE7\xE3o aplica o ataque. A seguir,
+      voc\xEA criar\xE1 Piromante como uma especializa\xE7\xE3o de Mago.\n\nReleia
+      esta li\xE7\xE3o no Grim\xF3rio do Mago."
+  - id: elemental-inheritance
+    chapter: 3
+    order: 7
+    title: "Especializa\xE7\xE3o elemental"
+    concept: "Heran\xE7a: classe base e especializa\xE7\xE3o."
+    whatItIs: "<b>Heran\xE7a</b> descreve uma rela\xE7\xE3o entre uma classe mais
+      geral e uma especializa\xE7\xE3o. A classe especializada \xE9 a <b>subclasse</b>;
+      a geral \xE9 a <b>classe base</b>.\n\nA palavra <b>extends</b> declara essa
+      rela\xE7\xE3o. Uma especializa\xE7\xE3o continua sendo um tipo da classe base
+      e pode aproveitar seus comportamentos, al\xE9m de acrescentar seus pr\xF3prios.\n\nCampos
+      privados continuam privados: herdar n\xE3o libera acesso direto a eles."
+    purpose: "A heran\xE7a concentra o que os tipos compartilham e permite especializar
+      o que muda. Ela representa uma rela\xE7\xE3o de tipo, n\xE3o uma c\xF3pia de
+      todo o c\xF3digo da base."
+    usageExample: "Em um exemplo independente, com uma classe Livro que n\xE3o declara
+      construtor pr\xF3prio:\n\n<noparse>public class LivroIlustrado extends Livro
+      {\n}</noparse>\n\nLivroIlustrado \xE9 uma especializa\xE7\xE3o de Livro. O
+      nome depois de extends \xE9 a classe base.\n\nNesta atividade, o jogo usa uma
+      forma simplificada de heran\xE7a para introduzir a rela\xE7\xE3o. Construtores
+      expl\xEDcitos das subclasses ser\xE3o pedidos na fase final."
+    gameEffect: "A forma Piromante usa fogo nesta atividade. A escolha de formas
+      por elemento ainda n\xE3o \xE9 necess\xE1ria. Preserve o Boneco e a chamada
+      da magia."
+    task: "1. No bloco Mago, fora da classe j\xE1 existente, declare uma classe p\xFAblica
+      chamada <b>Piromante</b>.\n2. Indique que ela herda de Mago. Deixe seu corpo
+      vazio nesta fase.\n3. Preserve Mago, o Boneco e a chamada da magia.\n4. Clique
+      em <b>Batalhar</b>."
+    hints:
+    - "A heran\xE7a expressa que Piromante \xE9 um tipo de Mago e pode aproveitar
+      suas caracter\xEDsticas."
+    - "Declare Piromante no bloco Mago, depois da chave que fecha Mago. Preserve
+      o c\xF3digo j\xE1 criado."
+    - Use extends entre o nome Piromante e o nome da classe base Mago. Nesta fase,
+      deixe a nova classe vazia.
+    - "Exemplo parcial: public class Piromante extends Mago \u2014 complete com as
+      chaves do corpo vazio, fora da classe Mago."
+    criterion: 5
+    completionMode: 0
+    victoryTitle: "Piromante \xE9 um Mago!"
+    victoryAchievement: "Voc\xEA declarou Piromante como uma subclasse de Mago e
+      venceu o combate preservando seu c\xF3digo anterior."
+    victoryReview: "extends expressa a rela\xE7\xE3o entre a especializa\xE7\xE3o
+      e a classe base. Nesta fase, Piromante ainda tem corpo vazio; a escolha de
+      formas vir\xE1 depois. O pr\xF3ximo passo \xE9 sobrescrever a magia.\n\nReleia
+      esta li\xE7\xE3o no Grim\xF3rio do Mago."
+  - id: spell-override
+    chapter: 3
+    order: 8
+    title: Cada Mago, uma magia
+    concept: "Sobrescrita e reutiliza\xE7\xE3o com super."
+    whatItIs: "<b>Sobrescrever</b> \xE9 oferecer, na subclasse, uma vers\xE3o de
+      um m\xE9todo herdado. A assinatura precisa corresponder ao m\xE9todo da base:
+      nome e tipos dos par\xE2metros.\n\n<b>@Override</b> deixa expl\xEDcita a inten\xE7\xE3o
+      de sobrescrever. <b>super</b> permite acessar o comportamento da classe base.\n\nA
+      vers\xE3o especializada pode reutilizar o que a base j\xE1 faz. Nesta atividade,
+      a nova magia deve apenas chamar a vers\xE3o herdada com o mesmo alvo recebido."
+    purpose: "Uma especializa\xE7\xE3o pode responder \xE0 mesma a\xE7\xE3o sem duplicar
+      a implementa\xE7\xE3o comum. A forma do objeto determina qual vers\xE3o do
+      comportamento ser\xE1 usada."
+    usageExample: "Trecho dentro de LivroIlustrado, supondo que Livro j\xE1 tenha
+      um m\xE9todo p\xFAblico mostrar sem par\xE2metros:\n\n<noparse>@Override\npublic
+      void mostrar() {\n    super.mostrar();\n}</noparse>\n\nA assinatura corresponde
+      \xE0 base. A chamada com super reutiliza o m\xE9todo herdado. No exerc\xEDcio
+      do Mago, lembre-se de encaminhar o par\xE2metro recebido."
+    gameEffect: "O Golem tem 12 de vida e elemento gelo. Nesta fase, a forma Piromante
+      permanece fixa. Trocar a inst\xE2ncia do inimigo tamb\xE9m exige atualizar
+      a chamada para o novo objeto."
+    task: "1. Dentro de Piromante, sobrescreva <b>lancarMagia</b> com a assinatura
+      definida em Mago e marque com @Override.\n2. No corpo, chame apenas a magia
+      herdada via super, passando o par\xE2metro recebido.\n3. No bloco Inimigo,
+      substitua o Boneco por <b>Golem de Gelo</b>, vida <b>12</b>, elemento <b>gelo</b>.\n4.
+      Atualize a chamada da magia para usar essa inst\xE2ncia e clique em <b>Batalhar</b>."
+    hints:
+    - "Sobrescrever um m\xE9todo permite que Piromante especialize uma a\xE7\xE3o
+      herdada. super acessa a implementa\xE7\xE3o de Mago."
+    - "Escreva o m\xE9todo dentro de Piromante. Confira no bloco Inimigo os dados
+      pedidos para o Golem."
+    - "Use @Override e a mesma assinatura de lancarMagia. Encaminhe o par\xE2metro
+      alvo para super e use a inst\xE2ncia de Piromante na chamada."
+    - "Exemplo parcial, dentro do m\xE9todo sobrescrito: super.lancarMagia(alvo);
+      Complete a anota\xE7\xE3o, a assinatura e a chamada com os objetos pedidos."
+    criterion: 6
+    completionMode: 0
+    victoryTitle: Magia especializada!
+    victoryAchievement: "Voc\xEA sobrescreveu lancarMagia em Piromante, reutilizou
+      a magia herdada e derrotou o Golem de Gelo."
+    victoryReview: "@Override identifica a vers\xE3o da subclasse. super.lancarMagia
+      encaminha o mesmo alvo ao comportamento da base. No desafio final, voc\xEA
+      escolher\xE1 a forma do Mago conforme o elemento de cada inimigo.\n\nReleia
+      esta li\xE7\xE3o no Grim\xF3rio do Mago."
+  - id: final-polymorphism
+    chapter: 4
+    order: 9
+    title: Batalha final
+    concept: "Polimorfismo e decis\xE3o por elemento."
+    whatItIs: "<b>Polimorfismo</b> permite usar uma refer\xEAncia de um tipo geral
+      para objetos de tipos especializados. Uma refer\xEAncia Mago pode apontar para
+      Piromante, Hidromante ou Eletromante.\n\nA chamada da magia \xE9 a mesma; o
+      objeto escolhido determina o comportamento concreto. <b>if/else</b> permite
+      escolher esse objeto de acordo com o elemento do alvo.\n\nO motor fornece <b>alvo</b>
+      para cada inimigo. Consulte seu elemento pelo getter. Para comparar textos,
+      use equals. Voc\xEA n\xE3o precisa criar listas nem la\xE7os: a simula\xE7\xE3o
+      percorre os alvos."
+    purpose: "O c\xF3digo que chama a magia trabalha com o tipo comum. A decis\xE3o
+      escolhe a especializa\xE7\xE3o adequada; a chamada final aproveita o comportamento
+      desse objeto."
+    usageExample: "Supondo que LivroIlustrado herde de Livro, um trecho independente
+      seria:\n\n<noparse>Livro escolhido = diario;\nif (querIlustracoes) {\n    escolhido
+      = ilustrado;\n}\nescolhido.mostrar();</noparse>\n\ndiario e ilustrado s\xE3o
+      objetos j\xE1 criados; querIlustracoes \xE9 uma condi\xE7\xE3o booleana deste
+      exemplo. A refer\xEAncia \xE9 do tipo Livro e a chamada usa o objeto escolhido.\n\nPara
+      comparar texto, por exemplo:\n<noparse>titulo.equals(\"Di\xE1rio\")</noparse>"
+    gameEffect: "Correspond\xEAncias: gelo \u2192 Piromante; fogo \u2192 Hidromante;
+      \xE1gua \u2192 Eletromante; neutro \u2192 Mago.\n\nO Elemental ataca de longe.
+      Preserve vida na distribui\xE7\xE3o de at\xE9 25 pontos. Uma tentativa com
+      c\xF3digo inv\xE1lido custa 20% da vida m\xE1xima; corrigir n\xE3o cura. Ap\xF3s
+      derrota, tentar novamente restaura a vida. Consultar o grim\xF3rio e pedir
+      dicas n\xE3o causa essa penalidade."
+    task: "1. Preserve Mago e Inimigo. No bloco Mago, prepare <b>Piromante, Hidromante
+      e Eletromante</b>, todas herdando de Mago.\n2. Cada subclasse precisa de um
+      construtor com os cinco par\xE2metros, encaminhados \xE0 base por super, e
+      da magia sobrescrita com @Override e chamada herdada.\n3. No bloco Inimigo,
+      crie uma inst\xE2ncia de cada alvo: <b>Boneco de Treinamento</b> (10, neutro),
+      <b>Golem de Gelo</b> (12, gelo), <b>Elemental de Fogo</b> (12, fogo) e <b>Slime
+      Aqu\xE1tico</b> (12, \xE1gua). Os n\xFAmeros indicam vida.\n4. Em Estrat\xE9gia,
+      inicialize uma refer\xEAncia do tipo Mago com sua inst\xE2ncia original. Escolha
+      as formas por if/else conforme o elemento de alvo. Repita os cinco valores
+      do seu Mago nas formas.\n5. Para o alvo neutro, mantenha o Mago original. Termine
+      chamando a magia pela refer\xEAncia escolhida, depois da decis\xE3o.\n6. Clique
+      em <b>Batalhar</b> e ven\xE7a todos os alvos."
+    hints:
+    - "Uma refer\xEAncia do tipo Mago pode apontar para objetos das suas especializa\xE7\xF5es.
+      A forma escolhida muda a magia usada."
+    - "Prepare as subclasses no bloco Mago. No bloco Estrat\xE9gia, fa\xE7a a escolha
+      pelo elemento e a chamada final."
+    - "Compare alvo.getElemento() com equals: gelo pede Piromante, fogo pede Hidromante
+      e \xE1gua pede Eletromante. Preserve os pontos do Mago e trate o caso neutro
+      no else."
+    - "Exemplo parcial: Mago ativo = mago; Use ativo nas decis\xF5es do if/else e
+      na chamada final da magia contra alvo."
+    criterion: 7
+    completionMode: 0
+    victoryTitle: "Jornada conclu\xEDda!"
+    victoryAchievement: "Voc\xEA venceu os quatro alvos escolhendo a forma do Mago
+      de acordo com o elemento de cada inimigo."
+    victoryReview: "Sua refer\xEAncia Mago aponta para o objeto escolhido por if/else.
+      A mesma chamada de magia usa essa forma: isso \xE9 polimorfismo. Voc\xEA reuniu
+      classes, objetos, encapsulamento, m\xE9todos, heran\xE7a e sobrescrita nesta
+      estrat\xE9gia.\n\nReleia esta li\xE7\xE3o no Grim\xF3rio do Mago."
